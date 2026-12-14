@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SME Capital Engine</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>SME Capital Engine</h1>
+      <span id="badge" class="badge">AI: idle</span>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Add a transaction</h2>
+        <div class="row">
+          <button id="enable" class="secondary">Enable on-device AI</button>
+          <span id="status" class="muted"></span>
+        </div>
+        <textarea
+          id="text"
+          rows="2"
+          placeholder="Write in Bengali or English, e.g. আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"
+        ></textarea>
+        <div class="row">
+          <button id="addAi">Add with AI</button>
+          <button id="addManual" class="secondary">Add manually</button>
+          <button id="loadSample" class="secondary">Load sample data</button>
+          <button id="clearAll" class="secondary">Clear all</button>
+        </div>
+        <p id="message" class="muted"></p>
+      </section>
+
+      <section id="confirm" class="card hidden">
+        <h2>Please confirm</h2>
+        <p class="muted">Check the details before saving. You can edit any field.</p>
+        <div class="grid">
+          <label>Type
+            <select id="cType">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </label>
+          <label>Category
+            <select id="cCategory"></select>
+          </label>
+          <label>Amount (৳)
+            <input id="cAmount" type="number" min="0" step="any" />
+          </label>
+          <label>Note
+            <input id="cNote" type="text" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="confirmBtn">Confirm and save</button>
+          <button id="cancelBtn" class="secondary">Cancel</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Summary</h2>
+        <div class="totals">
+          <div><span class="muted">Income</span><strong id="tIncome">৳ 0</strong></div>
+          <div><span class="muted">Expenses</span><strong id="tExpense">৳ 0</strong></div>
+          <div><span class="muted">Profit</span><strong id="tProfit">৳ 0</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Business health</h2>
+        <div class="grid">
+          <label>Loan you are considering (৳)
+            <input id="loanAmount" type="number" min="0" step="1000" value="100000" />
+          </label>
+          <label>Advice language
+            <select id="lang">
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+            </select>
+          </label>
+        </div>
+        <div class="scores">
+          <div class="score">
+            <span class="muted">Financial Health</span>
+            <strong id="healthVal">–</strong>
+            <span id="healthLevel" class="muted"></span>
+          </div>
+          <div class="score">
+            <span class="muted">Loan Readiness</span>
+            <strong id="loanVal">–</strong>
+            <span id="loanLevel" class="muted"></span>
+          </div>
+        </div>
+        <p id="scoreNote" class="muted"></p>
+        <div class="row">
+          <button id="analyze">Get AI advice (cloud)</button>
+          <span id="adviceStatus" class="muted"></span>
+        </div>
+        <div id="advice" class="advice"></div>
+        <details id="privacy" class="hidden">
+          <summary>What was sent to the cloud?</summary>
+          <p class="muted">Only the financial summary shown below is sent for this cloud advice request. Individual transactions and notes are not included in this summary.</p>
+
+          <pre id="sentData"></pre>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Ledger</h2>
+        <div id="list"></div>
+      </section>
+      <section class="card">
+  <h2>Loan Matching</h2>
+
+    <p class="muted">
+  Compares your loan amount and business age with published product limits.
+  It is not a loan offer or approval decision. Products marked demo are fictional.
+</p>
+
+  
+
+  <p class="muted">
+    Uses the loan amount entered in Business health above.
+  </p>
+
+  <div class="grid">
+    <label>
+      Business age (completed months)
+      <input
+        id="businessMonths"
+        type="number"
+        min="0"
+        step="1"
+        placeholder="Example: 24"
+      />
+    </label>
+    <label>
+  Applicant age (years, optional)
+  <input
+    id="applicantAge"
+    type="number"
+    min="18"
+    step="1"
+    placeholder="Example: 35"
+  />
+</label>
+<label>
+  <input id="hasTradeLicense" type="checkbox" />
+  I have a valid trade license
+</label>
+
+  </div>
+
+  <div class="row">
+    <button id="matchLoans" type="button">
+      Check loan matches
+    </button>
+  </div>
+
+  <p id="loanMatchStatus" class="muted" role="status"></p>
+  <div id="loanMatches"></div>
+</section>
+
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
