@@ -31,11 +31,19 @@ No forms and no accounting jargon. The owner's data stays on their own device un
 
 ## Screenshots
 
-| Dashboard | On-device AI (private) | Cloud AI (consented) |
-|---|---|---|
-| ![Income, expenses, profit, Financial Health and Loan Readiness](docs/screenshots/dashboard.png) | ![A Bangla sentence parsed by the on-device model](docs/screenshots/on-device-ai.png) | ![The same flow with the Cloud AI badge](docs/screenshots/cloud-fallback.png) |
+**Dashboard and the loan-ready checklist**
 
-The badge in the top bar always shows where the last AI request ran: **On-device AI (private)** or **Cloud AI**.
+| Dashboard | Loan Matching |
+|---|---|
+| ![Income, expenses, profit, Financial Health and Loan Readiness for 45 days of sample data](docs/screenshots/dashboard.png) | ![A verified loan product with its published limits, the readiness checklist and the source link](docs/screenshots/loan-matching.png) |
+
+**Where the AI runs**
+
+| On-device AI (private) | Cloud AI (with consent) |
+|---|---|
+| ![A Bangla sentence parsed by the on-device model](docs/screenshots/on-device-ai.png) | ![The same flow with the Cloud AI badge](docs/screenshots/cloud-fallback.png) |
+
+The badge in the top bar always shows where the last AI request ran: **On-device AI (private)** or **Cloud AI**. The cloud path only runs after the owner taps OK on the consent prompt.
 
 ---
 
