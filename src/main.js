@@ -363,7 +363,8 @@ $("analyze").addEventListener("click", async () => {
 });
 
 render();
-// Checks published amount and business-age limits only; this is not credit approval.
+
+// Checks published limits only; this is not credit approval.
 function clearLoanMatches() {
   $("loanMatches").replaceChildren();
   $("loanMatchStatus").textContent = "";
@@ -377,13 +378,48 @@ function addText(parent, tag, text, className) {
   return el;
 }
 
+function checkApplicantAge(product, age) {
+  if (product.applicantAgeMin === null) {
+    return { status: "unknown", text: "আবেদনকারীর বয়সের শর্ত উৎসে প্রকাশিত নেই।" };
+  }
+  const range = `${product.applicantAgeMin}–${product.applicantAgeMax} বছর`;
+  if (age === null) {
+    return {
+      status: "missing",
+      text: `আবেদনকারীর বয়স ${range} হতে হবে; আপনার বয়স দেওয়া হয়নি।`,
+    };
+  }
+  const ok = age >= product.applicantAgeMin && age <= product.applicantAgeMax;
+  return { status: ok ? "met" : "failed", text: `আবেদনকারীর বয়স ${range} হতে হবে।` };
+}
+
+function checkTradeLicense(product, hasLicense) {
+  if (product.requiresTradeLicense === null) {
+    return { status: "unknown", text: "ট্রেড লাইসেন্সের শর্ত উৎসে প্রকাশিত নেই।" };
+  }
+  return {
+    status: hasLicense ? "met" : "failed",
+    text: "বৈধ ট্রেড লাইসেন্স প্রয়োজন।",
+  };
+}
+
+const CHECK_LABELS = {
+  met: "✓ পূরণ হয়েছে:",
+  failed: "✗ পূরণ হয়নি:",
+  missing: "? তথ্য দিন:",
+  unknown: "–",
+};
+
 $("matchLoans").addEventListener("click", () => {
   clearLoanMatches();
 
   const amountText = $("loanAmount").value.trim();
   const ageText = $("businessMonths").value.trim();
+  const applicantText = $("applicantAge").value.trim();
   const amount = Number(amountText);
   const months = Number(ageText);
+  const applicantAge = applicantText === "" ? null : Number(applicantText);
+  const hasLicense = $("hasTradeLicense").checked;
 
   if (!amountText || !Number.isFinite(amount) || amount <= 0) {
     $("loanMatchStatus").textContent =
@@ -397,16 +433,37 @@ $("matchLoans").addEventListener("click", () => {
     return;
   }
 
+  if (
+    applicantAge !== null &&
+    (!Number.isInteger(applicantAge) || applicantAge < 18 || applicantAge > 100)
+  ) {
+    $("loanMatchStatus").textContent =
+      "আবেদনকারীর বয়স সঠিকভাবে লিখুন (১৮–১০০), অথবা ঘরটি খালি রাখুন।";
+    return;
+  }
+
   let matches = 0;
 
   for (const product of LOAN_PRODUCTS) {
-        const amountFits =
+    const amountFits =
       (product.minAmount === null || amount >= product.minAmount) &&
       amount <= product.maxAmount;
-
     const ageKnown = product.minBusinessMonths !== null;
     const ageFits = !ageKnown || months >= product.minBusinessMonths;
-    const fits = amountFits && ageFits;
+
+    // Demo products are fictional, so they get no readiness checklist.
+    const checks = product.isDemo
+      ? []
+      : [
+          checkApplicantAge(product, applicantAge),
+          checkTradeLicense(product, hasLicense),
+        ];
+    const checksFailed = checks.some((c) => c.status === "failed");
+    const somethingUnclear =
+      !ageKnown ||
+      checks.some((c) => c.status === "missing" || c.status === "unknown");
+
+    const fits = amountFits && ageFits && !checksFailed;
     if (fits) matches++;
 
     const card = document.createElement("article");
@@ -419,7 +476,7 @@ $("matchLoans").addEventListener("click", () => {
       product.provider + (product.isDemo ? " (কাল্পনিক demo)" : ""),
       "muted"
     );
-       addText(
+    addText(
       card,
       "p",
       product.minAmount === null
@@ -444,6 +501,15 @@ $("matchLoans").addEventListener("click", () => {
     );
     addText(card, "p", product.description);
 
+    if (checks.length > 0) {
+      addText(card, "p", "প্রস্তুতির চেকলিস্ট:");
+      const list = document.createElement("ul");
+      for (const check of checks) {
+        addText(list, "li", `${CHECK_LABELS[check.status]} ${check.text}`);
+      }
+      card.appendChild(list);
+    }
+
     let resultText;
     if (!fits) {
       resultText =
@@ -451,15 +517,15 @@ $("matchLoans").addEventListener("click", () => {
         [
           !amountFits ? "ঋণের পরিমাণ সীমার বাইরে" : "",
           !ageFits ? "ব্যবসার বয়স প্রয়োজনের চেয়ে কম" : "",
+          checksFailed ? "চেকলিস্টের কিছু শর্ত পূরণ হয়নি" : "",
         ].filter(Boolean).join("; ") +
         "।";
-    } else if (!ageKnown) {
+    } else if (somethingUnclear) {
       resultText =
-        "ঋণের পরিমাণ প্রকাশিত সীমার মধ্যে। ব্যবসার বয়সের শর্ত উৎসে নেই, " +
-        "ব্যাংকের কাছে জেনে নিন। এটি ঋণ অনুমোদন নয়।";
+        "প্রকাশিত শর্তের সঙ্গে সাংঘর্ষিক কিছু পাওয়া যায়নি, তবে কিছু শর্ত " +
+        "অজানা বা তথ্য বাকি। প্রতিষ্ঠানের কাছে জেনে নিন। এটি ঋণ অনুমোদন নয়।";
     } else {
-      resultText =
-        "পরিমাণ ও ব্যবসার বয়স, দুটি শর্তই মিলেছে। এটি ঋণ অনুমোদন নয়।";
+      resultText = "সব প্রকাশিত শর্ত মিলেছে। এটি ঋণ অনুমোদন নয়।";
     }
     addText(card, "p", resultText);
 
@@ -472,7 +538,7 @@ $("matchLoans").addEventListener("click", () => {
       link.textContent = "অফিসিয়াল পাতা";
       source.append(
         link,
-        `। যাচাইয়ের তারিখ: ${product.verifiedOn}। আবেদনের আগে ব্যাংক থেকে সর্বশেষ শর্ত জেনে নিন।`
+        `। যাচাইয়ের তারিখ: ${product.verifiedOn}। আবেদনের আগে সর্বশেষ শর্ত ও প্রয়োজনীয় কাগজপত্র জেনে নিন।`
       );
     } else {
       addText(card, "p", "কাল্পনিক demo পণ্য। বাস্তব ব্যাংকের অফার নয়।", "muted");
@@ -488,3 +554,5 @@ $("matchLoans").addEventListener("click", () => {
 
 $("loanAmount").addEventListener("input", clearLoanMatches);
 $("businessMonths").addEventListener("input", clearLoanMatches);
+$("applicantAge").addEventListener("input", clearLoanMatches);
+$("hasTradeLicense").addEventListener("change", clearLoanMatches);
