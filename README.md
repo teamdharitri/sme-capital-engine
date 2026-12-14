@@ -185,6 +185,22 @@ Two clearly labelled **fictional demo products** are included to show the matchi
 
 ---
 
+## Tested manually
+
+These are the checks we ran in the browser, on the live site, with the loan amount set to ৳1,000,000 and a business age of 24 months. They are manual checks on a small MVP, not an automated test suite.
+
+| Case | Applicant age | Trade licence | What the app showed |
+|---|---|---|---|
+| 1 | left empty | not ticked | **2 of 4** products match; the app says nothing conflicts, but some requirements are still unknown or missing |
+| 2 | 35 | ticked | **3 of 4** products match, with both IDLC requirements marked met |
+| 3 | 17 | ticked | Rejected before matching: enter an age between 18 and 100, or leave the box empty |
+
+| Case 1 · 2 of 4 | Case 2 · 3 of 4 | Case 3 · invalid age |
+|---|---|---|
+| ![Applicant age empty and no trade licence: 2 of 4 products match](docs/screenshots/testing/matches-2-of-4.png) | ![Applicant age 35 with a trade licence: 3 of 4 products match](docs/screenshots/testing/matches-3-of-4.png) | ![Applicant age 17 rejected with a Bangla message](docs/screenshots/testing/validation-error.png) |
+
+---
+
 ## Built with
 
 | Area | Technology |
