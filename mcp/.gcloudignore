@@ -1,0 +1,7 @@
+# Cloud Run-এ সোর্স থেকে ডিপ্লয় করার সময় যা পাঠানো হবে না
+node_modules
+npm-debug.log
+.env
+.env.*
+!.env.example
+.firebase

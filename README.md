@@ -25,7 +25,7 @@
 
 A shop owner types **"আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"**. SME Capital Engine turns that sentence into bookkeeping, then into a health score and plain-Bangla advice, and finally into a checklist of which real loan products the business fits.
 
-No forms and no accounting jargon. The owner's data stays on their own device unless they say otherwise.
+No forms and no accounting jargon. The dashboard ledger stays in the browser until the owner signs in and explicitly enables Merge with Google account. The MCP assistant can read or add entries to the owner's UID-scoped Firestore ledger, with explicit confirmation before a write.
 
 ---
 
@@ -44,6 +44,12 @@ No forms and no accounting jargon. The owner's data stays on their own device un
 | ![A Bangla sentence parsed by the on-device model](docs/screenshots/on-device-ai.png) | ![The same flow with the Cloud AI badge](docs/screenshots/cloud-fallback.png) |
 
 The badge in the top bar always shows where the last AI request ran: **On-device AI (private)** or **Cloud AI**. The cloud path only runs after the owner taps OK on the consent prompt.
+
+**Business analysis, built only from that owner's own records**
+
+| Desktop | Mobile |
+|---|---|
+| ![Business analysis card with KPI percentages, six-month income and expense bars and a cash surplus trend line](docs/screenshots/business-analysis.png) | ![The same analysis on a phone: expense donut, category legend and the monthly figures table](docs/screenshots/business-analysis-mobile.png) |
 
 ---
 
@@ -126,20 +132,25 @@ Input, advice and messages work in Bangla and English, using the words owners ac
 
 **Live now at [sme-capital-engine.web.app](https://sme-capital-engine.web.app)**
 
-Everything in this table is built and working today. Nothing else described in this README is in the app yet: all remaining features are **under development** and are listed at the end under [Where we are going](#where-we-are-going).
+The live app includes the features below, plus Google sign-in and an MCP assistant backed by the verified knowledge base and the signed-in owner's Firestore ledger. Other roadmap items remain under development.
 
 | | Feature | Details |
 |---|---|---|
 | **Bookkeeping** | AI transaction entry | Bangla and English, reviewed before saving |
 | | Manual entry and delete | Works without AI |
-| | Local ledger | Stored in the browser (`localStorage`) |
+| | Dashboard ledger | Browser `localStorage`, with optional Google-account merge/sync after confirmation |
+| | Photo and voice input | Both input boxes support photo capture/selection and editable Bengali/English dictation on supported browsers |
+| | Account sync | Paginated reads, 500-operation upload/delete batches, conflict protection and confirmed deletion |
 | | 45-day sample data | One click for demos |
 | **Insight** | Income, expense, profit | Updated instantly |
+| | Business analysis (charts and percentages) | Per-owner charts built from that owner's own entries: six-month income and expense bars, an expense-breakdown donut, a cash surplus trend line, five plain-language KPI cards and a monthly figures table |
 | | Financial Health score (0–100) | Profit margin, expense ratio, fixed-cost load, record regularity |
 | | Loan Readiness score (0–100) | Business health, record history and instalment affordability for the chosen amount (the app states the assumed 12% a year over 12 months) |
 | **AI** | Financial advice | Strengths, risks and next steps in Bangla or English |
+| | MCP assistant | Verified RAG and owner-scoped ledger tools, requires Google sign-in |
 | | On-device / Cloud badge | Shows where each AI request ran |
 | **Trust** | Consent prompt | Asked before any parsing that may use the cloud |
+| | Google sign-in | Scopes MCP ledger access to the verified Firebase UID |
 | | Cloud transparency panel | Shows exactly what was sent |
 | | App Check + reCAPTCHA Enterprise | Only the real app can call the AI |
 | **Finance** | Loan Matching | Verified products with sources and verification dates |
@@ -153,6 +164,7 @@ Everything in this table is built and working today. Nothing else described in t
 |---|---|---|
 | Understanding a written transaction | **AI** (on-device first, cloud fallback) | Natural language; no forms to fill |
 | Income, expense and profit | Deterministic code | Money must be exact |
+| Charts, percentages and trends | Deterministic code | Same records, same chart, every time; nothing is estimated by AI |
 | Health and readiness scores | Fixed, explainable formulas | Same input, same score, every time |
 | Advice and explanation | **AI** (cloud) | Turns numbers into plain-language actions |
 | Loan Matching | Rules over verified data | AI must never invent loan terms |
@@ -207,10 +219,11 @@ These are the checks we ran in the browser, on the live site, with the loan amou
 |---|---|
 | Languages | JavaScript (ES modules), HTML5, CSS3 |
 | AI | Firebase AI Logic (Gemini Developer API), Google Gemini, Chrome built-in AI (Gemini Nano) |
-| Security | Firebase App Check, Google Cloud reCAPTCHA Enterprise |
+| Security | Firebase App Check, Firebase Google Sign-In, verified Firebase ID tokens, Google Cloud reCAPTCHA Enterprise |
 | Hosting | Firebase Hosting |
 | Build | Vite, Node.js, npm |
-| Storage | Browser `localStorage` |
+| Hosting | Firebase Hosting; MCP on Cloudflare Workers |
+| Storage | Browser `localStorage`; owner-scoped Firestore through the MCP assistant |
 | Tools | VS Code, Firebase CLI, Chrome DevTools, Git, GitHub |
 
 <details>
@@ -249,15 +262,17 @@ firebase.json          Firebase Hosting configuration
 
 2. Copy `.env.example` to `.env` and fill in your Firebase web config and reCAPTCHA Enterprise site key.
 
-3. Start the dev server:
+3. To try the MCP chat, enable **Authentication → Google** in Firebase Console. See [`mcp/README.md`](mcp/README.md#firebase-authentication-setup) for authentication and owner-scoping details.
+
+4. Start the dev server:
 
    ```bash
    npm run dev
    ```
 
-4. In local development App Check runs in debug mode, and the browser console prints a debug token. Register it in **Firebase Console → App Check → Apps → Manage debug tokens**. Never commit or share this token.
+5. In local development App Check runs in debug mode, and the browser console prints a debug token. Register it in **Firebase Console → App Check → Apps → Manage debug tokens**. Never commit or share this token.
 
-5. Build and deploy:
+6. `.env.production` contains the public MCP URL used by the production build. Keep local development on the URL in `.env.example`. Build and deploy:
 
    ```bash
    npm run build
@@ -268,11 +283,78 @@ firebase.json          Firebase Hosting configuration
 
 ---
 
+## Mobile-first redesign and business profile (deployed 2026-12-21)
+
+The redesigned Home, Ledger, Business profile, Loan readiness and AI assistant are live on Firebase Hosting, with fixed bottom navigation on mobile and a top navigation bar on larger screens. The Ledger summary cards stack on narrow screens so labels and amounts remain readable.
+
+- First visits start in Bengali. The visible বাংলা / English switch remembers a device-local preference in `sme-ui-language`; storage-denied browsers still work for the current session.
+- Labels, placeholders, confirmation dialogs, normal status messages, categories, financial summaries and loan checklists support both languages. Official lender names, user notes and existing AI answers are not translated.
+- Changing interface language also selects the language for new AI answers and voice typing. The individual language selectors remain available.
+- Home includes a six-step merchant guide with an example transaction, review/save instructions, ledger and loan-readiness links, assistant consent guidance, and a note about optional sync.
+- Ledger groups entries by date and month with income, expense and cash-surplus totals and a path back to the transaction form. It shares the dark theme described below. The ledger does not yet track customer receivables/debts; the page labels this as not available instead of showing invented amounts.
+- The Business profile stores shop name, owner's name, business type, phone, district/area, address, starting year and trade-license status. Only the first three are required. It warns users not to enter national ID, bank/card details, passwords or OTPs.
+- Profile data saves locally by default. This is not separately encrypted, so it is only appropriate for non-sensitive business details and people with access to the same browser profile may be able to view it. Optional Google/Firestore profile storage is enabled in production, owner-scoped by Firestore rules, and requires the user to sign in and explicitly confirm each save/load. It remains off in local development unless `VITE_ENABLE_CLOUD_PROFILE_STORAGE=true`.
+- Navigation and language changes preserve drafts, attached photos and review fields. They do not upload or rewrite ledger data.
+- Sample data, clear-all and on-device AI settings are kept in expandable sections to reduce accidental actions and visual clutter.
+
+Validate locally with `npm run test:interface`, `npm run test:business-profile`, `npm run test:media-input`, `npm run test:ledger-sync` and `npm run build`. UI tests use isolated service doubles, not live financial data. Real camera/microphone and live model accuracy still require device testing.
+
+## Hackathon decision tools (deployed 2026-12-22)
+
+The 2026-12-22 Firebase Hosting release adds three connected, bilingual features. The live HTML, JavaScript and CSS were checked against the tested production build after deployment:
+
+- **Clarification before cash entry:** AI can return a typed clarification instead of inventing a transaction. Explicit credit/debt language triggers review without a model request. Every manual/AI save requires a completed-payment declaration; unpaid, partial or unknown payments cannot be saved as full cash entries. The chat adapter blocks credit/debt writes and explicitly asks the owner to confirm an actual payment. This is conservative review, not perfect natural-language understanding. A separate entry may describe the amount actually paid, but outstanding balances and loan principal are not supported. Existing records are not silently rewritten.
+- **What-if loan simulator:** user-entered principal, annual reducing-balance rate, term, monthly cash collections, non-debt costs, other instalments and cash remaining after planned loan use. Five scenarios compare baseline, lower collections, higher costs, combined stress and combined stress with half the loan. Sliders update calculated results. Inputs stay in memory; no AI, database write or lender offer is involved. The illustration covers at most 12 month-ends, rounds cash to paisa and omits fees, insurance, taxes, seasonality and intramonth timing. Borrowed principal is not added again to starting cash. Copying 30-day averages requires at least 30 calendar days and five records; missing days still count, and users must check missing records and avoid counting debt payments twice.
+- **Business readiness passport:** preview and download printable, self-contained HTML or JSON, using the saved business profile, current ledger and loan-check inputs. Only non-demo loan products are included, with source links, source review dates and distinct missing / unpublished / unmet checks. Owner confirmation is required before each download. Phone/address fields, transaction notes and account identifiers are excluded; business/owner names, financial aggregates and application details are included. Files are not encrypted. HTML uses escaped content, no scripts/remote resources and a restrictive CSP; open it in a browser and use Print / Save as PDF if desired. This is **not** an independent backup, proof of authenticity, bank certificate, validated credit score or loan approval.
+
+Cash-book totals are labelled **cash surplus**, not accounting net profit. Historical records may include transactions that need review; assets, liabilities, inventory valuation and accrual accounting are incomplete. The existing heuristic score retains its illustrative 12% / 12-month formula and is explicitly separate from simulator assumptions. Account changes clear simulator inputs, report previews and pending transaction review. Downloads always rebuild from the current account.
+
+New isolated checks: `npm run test:transaction-review`, `npm run test:loan-simulator`, `npm run test:business-passport`. All seven test commands and the production build passed before deployment. Cloud model accuracy and real-device speech/camera behavior still need device testing. The improved icon/media-button design is included in this release. The core simulator/passport flow was checked in the local browser; final mobile styling and post-deployment visual checks remain limited by an unavailable embedded browser target. This was a Hosting-only release; no Firestore rules, Worker deployment, account migration or user-record edits were performed.
+
+## Premium dark theme (deployed 2026-12-22)
+
+A second 2026-12-22 Hosting release restyles all five screens for shop owners using the app on a phone, without changing any feature or stored data:
+
+- Palette: page background `#0F0D1A`, cards `#1C1830` with 18px corners, champagne-gold accent `#D9BC7A`, body text `#F5F0E6`, muted text `#B9B2C8`. Bengali copy uses the Hind Siliguri font already loaded for the app.
+- Gold is used only as an accent. The solid gold fill is reserved for the single main button on a screen (add a transaction, save profile, compare loan scenarios, send a question), so the primary action is unambiguous. Secondary buttons, links, active navigation, icons, focus rings and the cash-surplus figure use gold borders or gold text.
+- Mobile bottom navigation is fixed and shows short Bengali labels — হোম, খাতা, ব্যবসা, ঋণ, AI সহকারী — with 100px of bottom padding on `main` so the bar never covers the last control. Larger screens keep the centred top bar.
+- The previous light shop-book styling for the Ledger header, totals and entry list was replaced rather than layered on top, so no light panel remains on any page.
+- The visible brand line is transliterated Bengali (এসএমই ক্যাপিটাল ইঞ্জিন); the English product name stays in the page `title` and the brand link's `aria-label`, and reverting the brand line is a one-line change in `index.html`.
+
+Verified before and after deployment: all seven test commands, `npm run build`, and `git diff --check`. The deployed CSS was byte-compared with the local production build (identical), the live page was rendered in a browser to confirm the actual tokens, and `axe-core` reported 0 violations on both the local and live Home page. The one remaining "incomplete" item is axe's color-contrast rule, which cannot evaluate text placed on the page's gradient glow; those pairs were checked by hand at 6.8:1 or better. Mobile Home, Ledger, Business profile, Loan readiness (including the simulator's card-style result rows) and AI assistant were captured in a 390px-wide render — see `docs/screenshots/testing/dark-gold-*.png`. This release changed `index.html`, `src/style.css` and the navigation label strings in `src/i18n.js` only: no JavaScript behaviour, Firestore rules, Worker, account data or stored records were touched.
+
+## Per-owner business analysis (deployed 2026-12-22)
+
+The Ledger page now opens with a **Business analysis** section (ব্যবসার বিশ্লেষণ) that turns one owner's own entries into charts, percentages and trends. It is the only place in the app that draws charts, and every other screen behaves exactly as before.
+
+- Five KPI cards in plain language: how much of income goes to expenses, the savings rate, the biggest expense category, average daily income, and the change against the previous month. The month still running is left out of that comparison, and the card says so.
+- A six-month income and expense bar chart, an expense-breakdown donut with a category legend, and a cash surplus trend line, all drawn as hand-written inline SVG. There is no chart library, so the app stays light and the section works offline.
+- A monthly figures table (income, expense, surplus, entries) plus a note that names the running month and explains why its totals look low.
+- Everything is scoped to one owner. Charts are built from the records of the signed-in account or from the device book, whichever the owner is using, and the summary line states which one. No figures leave the device, and no AI is involved.
+- All numbers come from fixed formulas in `src/insights.js`. Records with impossible dates, unknown types or non-numeric amounts are dropped instead of guessed, and the section states plainly when there is too little data (fewer than five entries or fewer than two months). If every record is older than the six-month window, the window moves back to the newest record rather than showing an empty chart.
+- Income and expense wording stays honest: these are cash movements, not an accounting profit statement.
+
+Verified with `npm run test:insights` (window and bucketing, percentages, category ranking and merging, month comparison, KPI values, empty/stale/large/expense-only books, escaping, Bengali digits and Bangla/English copy), the other seven test commands, `npm run build` and `git diff --check`. The section was rendered in a browser at desktop width and in a 390px-wide render, where the charts stack and the legend becomes one column - see `docs/screenshots/testing/insights-*.png`.
+
+**Status: live.** Deployed to Firebase Hosting on 2026-12-22 together with the simpler Bangla copy. The deployed JavaScript and CSS were byte-compared with the tested local build (identical), the live HTML was checked for the new wording, and the old wording is gone from the live bundle. To run it yourself, use `npm run dev` and open the Ledger page, or `npm run build` followed by `npm run preview`. This change touched `index.html`, `src/main.js`, `src/insights.js`, `src/style.css`, `src/i18n.js`, `tests/insights-check.mjs`, `tests/media-flow-check.mjs`, `package.json` and this README: no Firestore rules, Worker, account data or stored records were changed.
+
+## Simpler Bangla across the app (deployed 2026-12-22)
+
+A pass over the Bengali copy makes the app easier to follow for a first-time shop owner, without changing any feature or number:
+
+- Around 150 strings were rewritten in everyday words: "লেনদেন" became "হিসাব", "সংরক্ষণ" became "রাখা" or "সেভ", "ঐচ্ছিক" became "না দিলেও চলে", "ক্লাউড AI" became "ইন্টারনেটের AI", "সমন্বয়" became "মিলিয়ে নেওয়া", "যাচাই" became "মিলিয়ে দেখা". Long formal sentences were split into short ones.
+- The words a shop owner already knows stay as they are: Google, NID, OTP, ট্রেড লাইসেন্স, HTML, JSON, PDF.
+- The six-step Home guide, the consent prompts, the empty states, the profile-storage notes and the error messages were all rewritten. The guides now say what to press and what happens next.
+- Meaning and honesty did not change. The warnings stay: this is a cash book, scores are not a bank decision, the app never promises a loan, and unfinished areas are still labelled as unfinished.
+- English keys are untouched, so the বাংলা / English switch behaves exactly as before. Two test assertions that pinned the old Bengali wording were updated to the new wording, and all eight test suites still pass.
+
 ## Honest about what is not done yet
 
 We would rather show a small product that works than make big claims.
 
-- The ledger lives in one browser. There are no accounts, sync or backup yet, and clearing browser data removes it.
+- Optional dashboard/Firestore merge and sync was deployed on 2026-12-20. It stays off for each browser/account until the owner confirms the first Merge. Reads paginate and uploads/deletes use batches of at most 500 operations. Multi-batch operations are not atomic; a later failure can leave earlier batches committed. No user ledger was migrated during deployment. Independent backups and export are not implemented.
+- Owner-only business profile Firestore rules and profile cloud controls were deployed on 2026-12-21. Saving or loading a profile still requires explicit user action and confirmation; no profile data was migrated or written during deployment.
+- Photo and voice inputs were deployed on 2026-12-20. Each supports camera capture (on supported mobile browsers), file selection, preview/removal, and Bengali/English dictation into editable text. Photos (up to 12 MB) are resized locally to at most 1600 pixels and sent to cloud AI only after per-request consent; image files are not stored in Firestore. Information extracted from a photo may be used by MCP tools, with separate confirmation before a ledger write. Browser speech services may process microphone audio, and support varies by browser. Run `npm run test:media-input` for isolated media/consent/AI-adapter checks; real camera, microphone and cloud-model accuracy still require device testing.
 - Scores are simple, explainable indicators, not a validated credit-risk model. Assets, liabilities and existing loans are not yet included.
 - The instalment estimate assumes 12% a year over 12 months. Real rates differ, and many lenders do not publish them online.
 - On-device AI needs a supported Chrome setup. Elsewhere the cloud is used, with consent.
@@ -283,15 +365,16 @@ We would rather show a small product that works than make big claims.
 
 ## Where we are going
 
-The MVP is the first step towards one platform where a small business can do everything from bookkeeping to growth. Only the **Done** row is live today; every other row is **under development** and is not in the app yet.
+The MVP is the first step towards one platform where a small business can do everything from bookkeeping to growth. The **Done** row is live; the other capabilities are under development.
 
 | Stage | What comes next | Status |
 |---|---|---|
 | **Done** | AI bookkeeping, scores, bilingual advice, hybrid AI, consent and transparency, verified Loan Matching, live hosting | **Live now** |
 | **Next** | More banks, microfinance institutions and government refinancing schemes; verified document checklists | Under development |
-| **Foundation** | Accounts, secure cloud storage, backup, export and deletion | Under development |
+| **Foundation** | Optional dashboard/Firestore ledger sync and confirmed deletion | **Live now** |
+| **Data portability** | Independent backups and export | Under development |
 | **Full finances** | Assets, liabilities, savings, receivables, existing loans, monthly reports, cash flow | Under development |
-| **Assistant** | A conversational AI business assistant using the owner's own data | Under development |
+| **Assistant** | Verified knowledge search and owner-scoped ledger assistant | **Live now** |
 | **Early warnings** | Alerts for cash shortfalls, overspending, falling sales and repayment risk | Under development |
 | **Growth** | Marketing and pricing guidance, location-based market research, local SME community | Under development |
 | **People** | A human advisory team, workshops and training | Under development |
@@ -300,11 +383,23 @@ The MVP is the first step towards one platform where a small business can do eve
 
 ## বাংলায় সংক্ষেপে
 
-**SME Capital Engine** বাংলাদেশের ছোট ব্যবসায়ীদের জন্য একটি AI-ভিত্তিক ওয়েব অ্যাপ। ব্যবসায়ী নিজের ভাষায় একটি বাক্য লেখেন, আর AI সেটিকে হিসাবে সাজিয়ে দেয়। সেই হিসাব থেকে অ্যাপ আয়, ব্যয় ও লাভ দেখায়, ব্যবসার আর্থিক স্বাস্থ্য ও ঋণ-প্রস্তুতির স্কোর দেয়, বাংলায় পরামর্শ দেয় এবং যাচাইকৃত ঋণপণ্যের প্রকাশিত শর্তের সঙ্গে ব্যবসার তথ্য মিলিয়ে দেখায়।
+**SME Capital Engine** (এসএমই ক্যাপিটাল ইঞ্জিন) বাংলাদেশের ছোট ব্যবসায়ীদের জন্য একটি সহজ অ্যাপ। নিজের ভাষায় লিখুন, অ্যাপ হিসাব সাজিয়ে দেবে।
 
-হিসাব ব্যবহারকারীর ডিভাইসেই থাকে। সম্ভব হলে AI-ও ডিভাইসেই চলে, আর কোনো তথ্য ক্লাউডে পাঠানোর আগে অনুমতি নেওয়া হয়। অ্যাপটি ঋণ অনুমোদনের প্রতিশ্রুতি দেয় না; চূড়ান্ত সিদ্ধান্ত সবসময় সংশ্লিষ্ট ব্যাংক বা আর্থিক প্রতিষ্ঠানের।
+**নতুন হলে এভাবে শুরু করুন — ৫ ধাপ:**
 
-এখন অ্যাপে লাইভ আছে শুধু উপরের **Features** টেবিলে দেওয়া ফিচারগুলো। README-তে বর্ণিত বাকি সব ফিচার — অ্যাকাউন্ট ও ক্লাউড ব্যাকআপ, সম্পদ-দায় ও পুরো হিসাব, কথোপকথনভিত্তিক AI অ্যাসিস্ট্যান্ট, পূর্বাভাস ও সতর্কবার্তা, মার্কেট রিসার্চ, কমিউনিটি এবং মানব উপদেষ্টা — এখনো **ডেভেলপমেন্টের অধীনে (under development)**।
+1. হোম পেজের ঘরে নিজের ভাষায় লিখুন, যেমন: “আজ ১,২০০ টাকার মাল কিনেছি।” চাইলে ছবি দিন বা মুখে বলুন।
+2. “AI দিয়ে বুঝে নিন” চাপুন। অ্যাপ লেখা পড়ে দেখাবে এটা আয় না খরচ, কোন খাত, কত টাকা।
+3. যা দেখাবে সেটা মিলিয়ে নিন। ভুল থাকলে ঠিক করে “ঠিক আছে, সেভ করুন” চাপুন।
+4. “খাতা” ট্যাবে সেভ করা সব হিসাব ও তারিখ দেখুন। হিসাব যোগ, মোছা বা মিলিয়ে নিলে যোগফল নিজে থেকেই বদলাবে।
+5. “ব্যবসা” পেজে ব্যবসার তথ্য রাখুন, “ঋণ” পেজে ঋণের শর্ত মিলিয়ে দেখুন, “AI সহকারী” পেজে প্রশ্ন করুন।
+
+প্রথমে কোনো অ্যাকাউন্ট খোলা লাগে না। হিসাব সাধারণত এই ডিভাইসেই থাকে। চাইলে “হিসাবের খাতা” থেকে Google অ্যাকাউন্টে মিলিয়ে নেওয়া চালু করা যায়; তখন আপনার Google অ্যাকাউন্ট ছাড়া অন্য কেউ সেই হিসাব দেখতে পারে না।
+
+**অ্যাপ কী কী করে:** লেখা হিসাব থেকে আয়, খরচ ও নগদ উদ্বৃত্ত দেখায়; “ব্যবসার বিশ্লেষণ”-এ মাসিক চার্ট, খরচের ভাগ ও শতাংশ দেখায়; ব্যবসার অবস্থা ও ঋণের প্রস্তুতির স্কোর দেয়; বাংলায় পরামর্শ দেয়; আর যাচাই করা ঋণপণ্যের প্রকাশিত শর্তের সঙ্গে আপনার তথ্য মিলিয়ে দেয়।
+
+**সৎ কথা:** এটি নগদ টাকা আসা-যাওয়ার খাতা, আসল লাভ-ক্ষতির পূর্ণ হিসাব নয়। স্কোর ভালো হলেই ব্যাংক ঋণ দেবে — তা নয়। অ্যাপ ঋণ অনুমোদনের প্রতিশ্রুতি দেয় না; সিদ্ধান্ত ব্যাংক বা ঋণদাতার।
+
+**এখনো যা নেই:** বাকি টাকার পূর্ণ খাতা, সম্পদ-দায়ের হিসাব, আলাদা ব্যাকআপ বা এক্সপোর্ট, সতর্কবার্তা, ব্যবসার সেরা জায়গার পরামর্শ, কমিউনিটি ও মানব উপদেষ্টা।
 
 ---
 

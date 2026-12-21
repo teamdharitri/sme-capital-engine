@@ -1,169 +1,271 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0d1a" />
     <title>SME Capital Engine</title>
   </head>
   <body>
-    <header class="topbar">
-      <h1>SME Capital Engine</h1>
-      <span id="badge" class="badge">AI: idle</span>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H4V10m5 10v-7h6v7"/></symbol>
+      <symbol id="icon-store" viewBox="0 0 24 24"><path d="M3 10v11h18V10M2 10l2-7h16l2 7M2 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 21v-7h6v7"/></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h4"/></symbol>
+      <symbol id="icon-grow" viewBox="0 0 24 24"><path d="M4 20V9m6 11v-5m6 5V7m5-4-8 7-4-3-6 5m13-9h5v5"/></symbol>
+      <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4V4Zm4 5h8m-8 3h5"/></symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="m8 5 2-2h4l2 2h5v15H3V5h5Z"/><circle cx="12" cy="12" r="4"/></symbol>
+      <symbol id="icon-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm0 14 6-6 5 5 3-3 4 4"/><circle cx="15" cy="8" r="2"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7L12 3Z"/></symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Zm-4 9 3 3 5-6"/></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    </svg>
+    <a href="#mainContent" class="skip-link" data-i18n="Skip to content">মূল অংশে যান</a>
+    <header class="app-header">
+      <a class="brand" href="#home" aria-label="SME Capital Engine">
+        <span class="brand-mark"><svg class="icon"><use href="#icon-grow"/></svg></span>
+        <span><strong data-i18n="SME Capital Engine">এসএমই ক্যাপিটাল ইঞ্জিন</strong><small data-i18n="Your business companion">আপনার ব্যবসার সঙ্গী</small></span>
+      </a>
+      <div class="header-actions">
+        <span id="badge" class="badge">AI: প্রস্তুত</span>
+        <button id="languageToggle" class="language-toggle" type="button" data-i18n-aria-label="Choose your language" aria-label="আপনার ভাষা বেছে নিন">
+          <span lang="bn" id="languageBn" class="selected">বাংলা</span><span lang="en" id="languageEn">English</span>
+        </button>
+      </div>
     </header>
-
-    <main>
-      <section class="card">
-        <h2>Add a transaction</h2>
-        <div class="row">
-          <button id="enable" class="secondary">Enable on-device AI</button>
-          <span id="status" class="muted"></span>
-        </div>
-        <textarea
-          id="text"
-          rows="2"
-          placeholder="Write in Bengali or English, e.g. আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"
-        ></textarea>
-        <div class="row">
-          <button id="addAi">Add with AI</button>
-          <button id="addManual" class="secondary">Add manually</button>
-          <button id="loadSample" class="secondary">Load sample data</button>
-          <button id="clearAll" class="secondary">Clear all</button>
-        </div>
-        <p id="message" class="muted"></p>
-      </section>
-
-      <section id="confirm" class="card hidden">
-        <h2>Please confirm</h2>
-        <p class="muted">Check the details before saving. You can edit any field.</p>
-        <div class="grid">
-          <label>Type
-            <select id="cType">
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
-          </label>
-          <label>Category
-            <select id="cCategory"></select>
-          </label>
-          <label>Amount (৳)
-            <input id="cAmount" type="number" min="0" step="any" />
-          </label>
-          <label>Note
-            <input id="cNote" type="text" />
-          </label>
-        </div>
-        <div class="row">
-          <button id="confirmBtn">Confirm and save</button>
-          <button id="cancelBtn" class="secondary">Cancel</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Summary</h2>
-        <div class="totals">
-          <div><span class="muted">Income</span><strong id="tIncome">৳ 0</strong></div>
-          <div><span class="muted">Expenses</span><strong id="tExpense">৳ 0</strong></div>
-          <div><span class="muted">Profit</span><strong id="tProfit">৳ 0</strong></div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Business health</h2>
-        <div class="grid">
-          <label>Loan you are considering (৳)
-            <input id="loanAmount" type="number" min="0" step="1000" value="100000" />
-          </label>
-          <label>Advice language
-            <select id="lang">
-              <option value="en">English</option>
-              <option value="bn">বাংলা</option>
-            </select>
-          </label>
-        </div>
-        <div class="scores">
-          <div class="score">
-            <span class="muted">Financial Health</span>
-            <strong id="healthVal">–</strong>
-            <span id="healthLevel" class="muted"></span>
+    <nav class="app-nav" aria-label="প্রধান নেভিগেশন" data-i18n-aria-label="Main navigation">
+      <a href="#home" class="nav-link active" data-view="home" aria-current="page"><svg class="icon"><use href="#icon-home"/></svg><span data-i18n="Home">হোম</span></a>
+      <a href="#ledger" class="nav-link" data-view="ledger"><svg class="icon"><use href="#icon-book"/></svg><span data-i18n="Book">খাতা</span></a>
+      <a href="#profile" class="nav-link" data-view="profile"><svg class="icon"><use href="#icon-store"/></svg><span data-i18n="Business">ব্যবসা</span></a>
+      <a href="#loans" class="nav-link" data-view="loans"><svg class="icon"><use href="#icon-grow"/></svg><span data-i18n="Loans">ঋণ</span></a>
+      <a href="#assistant" class="nav-link" data-view="assistant"><svg class="icon"><use href="#icon-chat"/></svg><span data-i18n="AI assistant">AI সহকারী</span></a>
+    </nav>
+    <p id="languageNotice" class="sr-only" role="status" aria-live="polite"></p>
+    <main id="mainContent" tabindex="-1">
+      <div data-panel="home" id="homePanel">
+        <section class="welcome">
+          <div>
+            <p class="eyebrow" data-i18n="Your business, at a glance">আপনার ব্যবসা, এক নজরে</p>
+            <h1 data-i18n="Small records. Bigger possibilities.">ছোট হিসাবেই বড় সম্ভাবনা।</h1>
+            <p class="welcome-description" data-i18n="Keep your daily records simply. Understand your business. Plan your next step.">সহজে রাখুন প্রতিদিনের হিসাব। বুঝুন ব্যবসার অবস্থা। পরিকল্পনা করুন পরের ধাপ।</p>
           </div>
-          <div class="score">
-            <span class="muted">Loan Readiness</span>
-            <strong id="loanVal">–</strong>
-            <span id="loanLevel" class="muted"></span>
+          <span class="privacy-pill"><svg class="icon"><use href="#icon-shield"/></svg><span data-i18n="You control your data">আপনার তথ্যের নিয়ন্ত্রণ আপনার হাতে</span></span>
+        </section>
+        <section class="totals" aria-label="আয় খরচের সারসংক্ষেপ" data-i18n-aria-label="Income and expense summary">
+          <article class="total income-total"><div class="total-label"><span data-i18n="Total income">মোট আয়</span><span class="trend-arrow">↗</span></div><strong id="tIncome">৳ ০</strong><small data-i18n="All recorded transactions">এ পর্যন্ত রাখা সব হিসাব</small></article>
+          <article class="total expense-total"><div class="total-label"><span data-i18n="Total expenses">মোট খরচ</span><span class="trend-arrow">↘</span></div><strong id="tExpense">৳ ০</strong><small data-i18n="All recorded transactions">এ পর্যন্ত রাখা সব হিসাব</small></article>
+          <article class="total profit-total"><div class="total-label"><span data-i18n="Cash surplus">নগদ উদ্বৃত্ত</span><svg class="icon"><use href="#icon-grow"/></svg></div><strong id="tProfit">৳ ০</strong><small data-i18n="Income minus expenses">আয় থেকে খরচ বাদ দিয়ে</small></article>
+        </section>
+        <div class="home-grid">
+          <section class="card transaction-card">
+            <div class="card-heading"><span class="section-icon"><svg class="icon"><use href="#icon-plus"/></svg></span><div><h2 data-i18n="Add a transaction">নতুন হিসাব যোগ করুন</h2><p class="muted" data-i18n="Write it, say it, or take a photo.">লিখুন, মুখে বলুন অথবা ছবি তুলুন।</p></div></div>
+            <label for="text" data-i18n="Transaction">হিসাবের বিবরণ</label>
+            <textarea id="text" rows="3" data-i18n-placeholder="For example: I paid ৳5,000 in shop rent today" placeholder="যেমন: আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"></textarea>
+            <div class="composer-tools">
+              <button id="takeTransactionPhoto" class="media-button" type="button"><svg class="icon"><use href="#icon-camera"/></svg><span data-i18n="Take photo">ছবি তুলুন</span></button>
+              <button id="chooseTransactionPhoto" class="media-button" type="button"><svg class="icon"><use href="#icon-image"/></svg><span data-i18n="Choose photo">ছবি বাছুন</span></button>
+              <button id="recordTransactionVoice" class="media-button" type="button" aria-pressed="false" data-i18n="Speak">মুখে বলুন</button>
+            </div>
+            <input id="transactionCameraInput" type="file" accept="image/*" capture="environment" hidden />
+            <input id="transactionPhotoInput" type="file" accept="image/*" hidden />
+            <label class="voice-choice"><span data-i18n="Voice language">কথা বলার ভাষা</span><select id="transactionVoiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select></label>
+            <p id="transactionMediaStatus" class="muted" role="status" aria-live="polite"></p>
+            <div id="transactionPhotoPreview" class="image-preview hidden"><img id="transactionPhotoImage" data-i18n-alt="Selected transaction photo" alt="বাছাই করা ছবি" /><button id="removeTransactionPhoto" class="secondary" type="button" data-i18n="Remove photo">ছবি সরান</button></div>
+            <div class="entry-actions"><button id="addAi" class="primary"><svg class="icon"><use href="#icon-spark"/></svg><span data-i18n="Check with AI">AI দিয়ে বুঝে নিন</span></button><button id="addManual" class="secondary" data-i18n="Add manually">নিজে লিখে যোগ করুন</button></div>
+            <p id="message" class="muted" role="status" aria-live="polite"></p>
+            <p class="privacy-note"><svg class="icon"><use href="#icon-shield"/></svg><span data-i18n="Photos are sent to cloud AI only with your permission. Review voice text before sending.">অনুমতি ছাড়া ছবি ইন্টারনেটের AI-তে যায় না। মুখে বলা লেখাটা দেখে নিয়ে তারপর পাঠান।</span></p>
+            <details class="advanced"><summary data-i18n="On-device AI options">ডিভাইসের AI সেটিংস</summary><div class="row"><button id="enable" class="secondary" data-i18n="Enable on-device AI">ডিভাইসের AI চালু করুন</button><span id="status" class="muted" role="status"></span></div></details>
+            <section id="confirm" class="confirm-box hidden" aria-labelledby="confirmTitle">
+              <p class="eyebrow" data-i18n="Review before saving">রাখার আগে দেখে নিন</p><h3 id="confirmTitle" data-i18n="Check the details">তথ্য মিলিয়ে নিন</h3>
+              <p class="muted" data-i18n="Nothing is saved until you confirm. You can edit every field.">আপনি নিশ্চিত করার আগে কিছুই সেভ হবে না। দরকার হলে যেকোনো ঘর ঠিক করে নিন।</p>
+              <p id="transactionClarification" class="review-question" role="status" aria-live="polite"></p>
+              <div class="grid">
+                <label><span data-i18n="Payment status">টাকা দেওয়া/পাওয়ার অবস্থা</span><select id="cPaymentStatus"><option value="" data-i18n="Choose payment status">অবস্থা বাছুন</option><option value="paid" data-i18n="Fully paid or received">পুরো টাকা দেওয়া/পাওয়া হয়েছে</option><option value="credit" data-i18n="Unpaid or on credit">এখনো টাকা দেওয়া/পাওয়া হয়নি, বাকি</option><option value="partial" data-i18n="Partly paid">কিছু টাকা দেওয়া/পাওয়া হয়েছে</option><option value="unsure" data-i18n="Not sure">নিশ্চিত নই</option></select></label>
+                <label><span data-i18n="Type">ধরন</span><select id="cType"><option value="" data-i18n="Choose money direction">টাকা আসা/যাওয়া বাছুন</option><option value="income" data-i18n="Income">আয়</option><option value="expense" data-i18n="Expense">খরচ</option></select></label>
+                <label><span data-i18n="Category">খাত</span><select id="cCategory"></select></label>
+                <label><span data-i18n="Amount (৳)">টাকার পরিমাণ (৳)</span><input id="cAmount" type="number" inputmode="decimal" min="0" step="any" /></label>
+                <label><span data-i18n="Note">বিবরণ</span><input id="cNote" type="text" /></label>
+              </div>
+              <p class="muted" data-i18n="This cash book does not track debts or loan principal. For a partial payment, start a separate entry for only the amount actually paid, with a clear note; unpaid balances are not tracked.">এই খাতায় বাকি বা ঋণের টাকার হিসাব নেই। কিছু টাকা দিলে শুধু সেই টাকার জন্য নোট লিখে আলাদা হিসাব করুন; বাকি টাকার হিসাব এখানে থাকবে না।</p>
+              <div class="row"><button id="confirmBtn" data-i18n="Confirm and save">ঠিক আছে, সেভ করুন</button><button id="cancelBtn" class="secondary" data-i18n="Cancel">বাতিল</button></div>
+            </section>
+          </section>
+          <aside class="start-guide">
+            <section class="card guide-card" aria-labelledby="guideTitle">
+              <p class="eyebrow" data-i18n="Simple guide for daily use">প্রতিদিন ব্যবহারের সহজ নিয়ম</p>
+              <h2 id="guideTitle" data-i18n="From your first entry to a clearer view of your business.">প্রথম হিসাব থেকে ব্যবসার পরিষ্কার ছবি — সহজ কয়েক ধাপে।</h2>
+              <ol class="steps guide-steps">
+                <li class="guide-step"><span class="step-number">১</span><div><h3 data-i18n="Record today's sales and costs">আজকের আয়-খরচ লিখুন</h3><p data-i18n="Write what happened, for example: “I bought stock for ৳1,200 today.” Add a photo or use voice if easier.">যা হয়েছে সেটাই লিখুন, যেমন: “আজ ১,২০০ টাকার মাল কিনেছি।” চাইলে ছবি দিন বা মুখে বলুন।</p></div></li>
+                <li class="guide-step"><span class="step-number">২</span><div><h3 data-i18n="Choose AI or manual entry">AI দিয়ে বা নিজে হিসাব লিখুন</h3><p data-i18n="Select “Check with AI” to read your text or receipt, or choose “Add manually” to enter details yourself.">“AI দিয়ে বুঝে নিন” চাপলে লেখা বা রসিদ পড়ে বুঝবে। নিজে লিখতে চাইলে “নিজে লিখে যোগ করুন” বেছে নিন।</p></div></li>
+                <li class="guide-step"><span class="step-number">৩</span><div><h3 data-i18n="Review, then save">দেখে ঠিক করে রাখুন</h3><p data-i18n="Check whether it is income or expense, then verify the category and amount. Edit anything incorrect and press “Confirm and save.”">এটা আয় না খরচ, খাত আর টাকার পরিমাণ মিলিয়ে নিন। ভুল থাকলে ঠিক করে “ঠিক আছে, সেভ করুন” চাপুন।</p></div></li>
+                <li class="guide-step"><span class="step-number">৪</span><div><h3 data-i18n="Track your records">হিসাবের খাতা দেখুন</h3><p data-i18n="Open the ledger to review saved entries and their dates. Totals on Home update automatically.">খাতায় সেভ করা প্রতিটি হিসাব ও তারিখ দেখুন। হোমের যোগফল নিজে থেকেই বদলে যাবে।</p><a class="guide-link" href="#ledger" data-i18n="Open your ledger">হিসাবের খাতা খুলুন</a></div></li>
+                <li class="guide-step"><span class="step-number">৫</span><div><h3 data-i18n="Explore loan readiness">ঋণের প্রস্তুতি দেখুন</h3><p data-i18n="Add at least 5 entries, including some income, to see your indicators. A score is not a loan approval.">কিছু আয়সহ অন্তত ৫টি হিসাব লিখলে স্কোর দেখতে পাবেন। স্কোর ভালো হলেই ব্যাংক ঋণ দেবে — তা নয়।</p><a class="guide-link" href="#loans" data-i18n="Open loan readiness">ঋণের প্রস্তুতি দেখুন</a></div></li>
+                <li class="guide-step"><span class="step-number">৬</span><div><h3 data-i18n="Ask the AI assistant">AI সহকারীকে প্রশ্ন করুন</h3><p data-i18n="Ask about your records or loan information. Sign in and allow the request; confirm separately before saving a transaction from chat.">আপনার হিসাব বা ঋণ নিয়ে প্রশ্ন করুন। Google দিয়ে সাইন-ইন করে অনুমতি দিন; চ্যাটের হিসাব সেভ করার আগে আলাদা করে নিশ্চিত করতে হবে।</p><a class="guide-link" href="#assistant" data-i18n="Open AI assistant">AI সহকারী খুলুন</a></div></li>
+              </ol>
+              <p class="guide-note" data-i18n="You can start without signing in. Records stay on this device by default; if you enable Google sync from the Ledger screen, they are also stored in your Google account.">শুরু করতে Google সাইন-ইন লাগে না। হিসাব সাধারণত এই ডিভাইসেই থাকে; “হিসাবের খাতা” থেকে মিলিয়ে নেওয়া চালু করলে Google অ্যাকাউন্টেও থাকবে।</p>
+            </section>
+            <section class="growth-card"><svg class="growth-art" viewBox="0 0 120 100" fill="none" aria-hidden="true"><path d="M60 90V40M60 65C30 65 20 45 20 25c25 0 40 12 40 40ZM60 48C90 48 100 30 100 10 75 10 60 22 60 48Z" stroke="currentColor" stroke-width="2"/><path d="M20 91h80" stroke="currentColor" stroke-width="2"/></svg><h2 data-i18n="Planning to grow?">ব্যবসা বড় করার পরিকল্পনা?</h2><p data-i18n="Check published loan requirements, without guesswork.">অনুমান নয় — ব্যাংকের প্রকাশিত শর্তের সঙ্গে নিজের তথ্য মিলিয়ে দেখুন।</p><a href="#loans" class="text-link"><span data-i18n="Explore loan readiness">ঋণের প্রস্তুতি দেখুন</span><svg class="icon"><use href="#icon-arrow"/></svg></a></section>
+          </aside>
+        </div>
+      </div>
+      <div data-panel="ledger" id="ledgerPanel" class="ledger-view" hidden>
+        <section class="ledger-heading">
+          <div><p class="eyebrow" data-i18n="Your business records">আপনার ব্যবসার হিসাব</p><h1 data-i18n="Book">খাতা</h1><p data-i18n="Every saved income and expense, clearly listed by date.">সেভ করা প্রতিটি আয়-খরচ তারিখ অনুযায়ী সাজানো।</p></div>
+          <div class="ledger-heading-actions"><div class="ledger-period"><strong data-i18n="Your ledger">আপনার হিসাবের খাতা</strong><span id="ledgerPeriodLabel" class="muted"></span><span id="ledgerCount" class="count-tag">০টি হিসাব</span></div><a class="ledger-add-link" href="#home" data-i18n="Add a transaction">নতুন হিসাব যোগ করুন</a></div>
+        </section>
+        <section class="totals ledger-totals" aria-label="আয় খরচের সারসংক্ষেপ" data-i18n-aria-label="Income and expense summary">
+          <article class="total income-total"><div class="total-label"><span data-i18n="Total income">মোট আয়</span></div><strong id="ledgerIncome">৳ ০</strong><small data-i18n="All recorded transactions">এ পর্যন্ত রাখা সব হিসাব</small></article>
+          <article class="total expense-total"><div class="total-label"><span data-i18n="Total expenses">মোট খরচ</span></div><strong id="ledgerExpense">৳ ০</strong><small data-i18n="All recorded transactions">এ পর্যন্ত রাখা সব হিসাব</small></article>
+          <article class="total profit-total"><div class="total-label"><span data-i18n="Cash surplus">নগদ উদ্বৃত্ত</span></div><strong id="ledgerProfit">৳ ০</strong><small data-i18n="Income minus expenses">আয় থেকে খরচ বাদ দিয়ে</small></article>
+        </section>
+        <section class="card insights-card" aria-labelledby="insightsTitle">
+          <div class="card-heading">
+            <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-grow"/></svg></span>
+            <div>
+              <p class="eyebrow" data-i18n="Understand your business">ব্যবসা বুঝে নিন</p>
+              <h2 id="insightsTitle" data-i18n="Business analysis">ব্যবসার বিশ্লেষণ</h2>
+              <p id="insightsScope" class="muted"></p>
+            </div>
           </div>
-        </div>
-        <p id="scoreNote" class="muted"></p>
-        <div class="row">
-          <button id="analyze">Get AI advice (cloud)</button>
-          <span id="adviceStatus" class="muted"></span>
-        </div>
-        <div id="advice" class="advice"></div>
-        <details id="privacy" class="hidden">
-          <summary>What was sent to the cloud?</summary>
-          <p class="muted">Only the financial summary shown below is sent for this cloud advice request. Individual transactions and notes are not included in this summary.</p>
-
-          <pre id="sentData"></pre>
+          <p id="insightsEmpty" class="muted empty-ledger" data-i18n="Add a few transactions. Charts, percentages and trends appear here, built only from your own records.">কয়েকটি হিসাব যোগ করুন। এখানে চার্ট, শতাংশ ও প্রবণতা দেখা যাবে, সবই আপনার নিজের হিসাব থেকে।</p>
+          <div id="insightsBody" hidden>
+            <div id="insightsKpis" class="kpi-grid"></div>
+            <div class="chart-split">
+              <div class="chart-block">
+                <h3 data-i18n="Income and expenses by month (last 6 months)">মাস অনুযায়ী আয় ও খরচ (শেষ ৬ মাস)</h3>
+                <div id="insightsBars"></div>
+                <p id="insightsBarsNote" class="muted"></p>
+              </div>
+              <div class="chart-block">
+                <h3 data-i18n="Cash surplus trend (last 6 months)">নগদ উদ্বৃত্তের প্রবণতা (শেষ ৬ মাস)</h3>
+                <div id="insightsLine"></div>
+              </div>
+            </div>
+            <div class="chart-block">
+              <h3 data-i18n="Where your expenses go">খরচ কোথায় যাচ্ছে</h3>
+              <div class="donut-wrap">
+                <div id="insightsDonut" class="donut-holder"></div>
+                <ul id="insightsLegend" class="donut-legend"></ul>
+              </div>
+            </div>
+            <details class="advanced">
+              <summary data-i18n="See the numbers">সংখ্যায় দেখুন</summary>
+              <div id="insightsTable" class="scenario-table-wrap" role="region" tabindex="0" aria-label="মাসিক হিসাব" data-i18n-aria-label="Monthly figures"></div>
+            </details>
+            <p class="assumptions-note" data-i18n="Built only from the records saved for this business. Figures are cash movements (income received minus expenses paid), not accounting profit, and they change as soon as you add, delete or sync a record.">শুধু এই ব্যবসার হিসাব থেকে তৈরি। এগুলো টাকা আসা-যাওয়ার হিসাব (যে টাকা পেয়েছেন, তার থেকে যে টাকা দিয়েছেন বাদ) — আসল লাভ-ক্ষতির হিসাব নয়। হিসাব যোগ, মোছা বা মিলিয়ে নিলে সঙ্গে সঙ্গে বদলে যাবে।</p>
+          </div>
+        </section>
+        <section class="card ledger-card" aria-labelledby="ledgerEntriesTitle">
+          <div class="section-heading"><h2 id="ledgerEntriesTitle" data-i18n="Ledger entries">হিসাবের তালিকা</h2><span class="ledger-live-label"><span aria-hidden="true"></span><span data-i18n="Your records">আপনার হিসাব</span></span></div>
+          <div id="list" class="ledger-list"></div>
+          <details class="advanced ledger-options"><summary data-i18n="More ledger options">হিসাবের আরও অপশন</summary><p class="muted" data-i18n="Sample data is for exploring. Clear all permanently removes the records you confirm.">নমুনা হিসাব শুধু দেখার জন্য। “সব হিসাব মুছুন” চাপলে নিশ্চিত করা হিসাব স্থায়ীভাবে মুছে যাবে।</p><div class="row"><button id="loadSample" class="secondary" data-i18n="Load sample data">নমুনা হিসাব দেখুন</button><button id="clearAll" class="danger" data-i18n="Clear all">সব হিসাব মুছুন</button></div></details>
+        </section>
+        <section class="card dues-card" aria-labelledby="duesTitle">
+          <div class="section-heading"><h2 id="duesTitle" data-i18n="Receivables and dues">বাকি-পাওনার খাতা</h2><span class="dues-tag" data-i18n="Not available yet">এখনো চালু হয়নি</span></div>
+          <p class="muted" data-i18n="This version records income and expenses only. Customer dues and collections are not tracked yet.">এখন শুধু আয় ও খরচ লেখা যায়। ক্রেতার বাকি টাকার হিসাব এখনো নেই।</p>
+        </section>
+        <details class="advanced ledger-sync-details">
+          <summary data-i18n="Account sync">অ্যাকাউন্টের সঙ্গে সমন্বয়</summary>
+          <section class="card sync-card"><span class="section-icon"><svg class="icon"><use href="#icon-shield"/></svg></span><div><h2 data-i18n="Account sync">অ্যাকাউন্টের সঙ্গে সমন্বয়</h2><p class="muted" data-i18n="Sync is optional. Your first merge needs confirmation; synced deletions need confirmation too.">হিসাব মিলিয়ে নেওয়া বাধ্যতামূলক নয়। প্রথমবার মেলাতে এবং মিলিয়ে রাখা হিসাব মুছতে আপনার নিশ্চিত করা লাগবে।</p><p id="syncStatus" class="muted" role="status" aria-live="polite"></p></div><button id="syncLedger" class="secondary" data-i18n="Merge with Google account">Google অ্যাকাউন্টে হিসাব মেলান</button></section>
         </details>
-      </section>
-
-      <section class="card">
-        <h2>Ledger</h2>
-        <div id="list"></div>
-      </section>
-      <section class="card">
-  <h2>Loan Matching</h2>
-
-    <p class="muted">
-  Compares your loan amount, business age and basic eligibility with published product requirements.
-  It is not a loan offer or approval decision. Products marked demo are fictional.
-</p>
-
-  
-
-  <p class="muted">
-    Uses the loan amount entered in Business health above.
-  </p>
-
-  <div class="grid">
-    <label>
-      Business age (completed months)
-      <input
-        id="businessMonths"
-        type="number"
-        min="0"
-        step="1"
-        placeholder="Example: 24"
-      />
-    </label>
-    <label>
-  Applicant age (years, optional)
-  <input
-    id="applicantAge"
-    type="number"
-    min="18"
-    step="1"
-    placeholder="Example: 35"
-  />
-</label>
-<label class="check-label">
-  <input id="hasTradeLicense" type="checkbox" />
-  I have a valid trade license
-</label>
-
-  </div>
-
-  <div class="row">
-    <button id="matchLoans" type="button">
-      Check loan matches
-    </button>
-  </div>
-
-  <p id="loanMatchStatus" class="muted" role="status"></p>
-  <div id="loanMatches"></div>
-</section>
-
+      </div>
+      <div data-panel="profile" id="profilePanel" hidden>
+        <section class="page-heading"><p class="eyebrow" data-i18n="Business profile">ব্যবসার পরিচিতি</p><h1 data-i18n="Your shop, your details">আপনার দোকান, আপনার তথ্য</h1><p data-i18n="Keep useful business details together. Fill in only what you are comfortable sharing.">ব্যবসার দরকারি তথ্য এক জায়গায় রাখুন। যেটুকু দিতে চান, শুধু সেটুকুই লিখুন।</p></section>
+        <section class="card profile-account-card">
+          <span class="section-icon"><svg class="icon"><use href="#icon-shield"/></svg></span>
+          <div class="profile-account-copy"><h2 data-i18n="Google account (optional)">Google অ্যাকাউন্ট (না দিলেও চলে)</h2><p id="profileAccountInfo" class="muted" role="status" aria-live="polite" data-i18n="Google profile storage is not enabled in this app version. Your profile will stay on this device.">এই সংস্করণে Google-এ ব্যবসার তথ্য রাখা যায় না। আপনার তথ্য এই ডিভাইসেই থাকবে।</p></div>
+          <div class="row profile-account-actions"><button id="profileSignIn" data-i18n="Sign in with Google">Google দিয়ে সাইন ইন</button><button id="profileSignOut" class="secondary" data-i18n="Sign out" hidden>সাইন আউট</button></div>
+        </section>
+        <section class="card profile-card">
+          <h2 data-i18n="Business details">ব্যবসার তথ্য</h2>
+          <p class="muted" data-i18n="Name, business type and owner name are needed. Other details are optional.">দোকানের নাম, ব্যবসার ধরন ও মালিকের নাম দিতে হবে। বাকিগুলো না দিলেও চলে।</p>
+          <details class="profile-storage-details"><summary data-i18n="Where is this information stored?">এই তথ্য কোথায় রাখা হবে?</summary><p class="muted" data-i18n="Saving on this device keeps the profile in this browser. Browser storage is not separately encrypted and may be visible to people who can use this browser profile.">এই ডিভাইসে রাখলে তথ্য শুধু এই ব্রাউজারে থাকবে। এটা আলাদা করে লুকানো থাকে না, তাই এই ব্রাউজার ব্যবহার করতে পারে এমন কেউ দেখে ফেলতে পারে।</p><p class="muted" data-i18n="Where Google profile controls are available, cloud storage is optional. Sign in and confirm Save to Google to upload; access is limited to your account by Firestore rules.">Google-এ রাখার বাটন থাকলে তথ্য ইন্টারনেটেও রাখতে পারেন, না রাখলেও চলে। সাইন-ইন করে “Google-এ রাখুন” চাপলেই আপলোড হবে। আপনার অ্যাকাউন্ট ছাড়া অন্য কেউ দেখতে পাবে না।</p></details>
+          <form id="businessProfileForm" novalidate>
+            <div class="grid profile-grid">
+              <label><span data-i18n="Shop or business name">দোকান বা ব্যবসার নাম *</span><input id="profileBusinessName" name="businessName" type="text" maxlength="120" autocomplete="organization" required /></label>
+              <label><span data-i18n="Owner's name">মালিকের নাম *</span><input id="profileOwnerName" name="ownerName" type="text" maxlength="120" autocomplete="name" required /></label>
+              <label><span data-i18n="Type of business">ব্যবসার ধরন *</span><input id="profileBusinessType" name="businessType" type="text" maxlength="80" data-i18n-placeholder="For example: grocery shop, tailoring, food" placeholder="যেমন: মুদি দোকান, সেলাই, খাবারের দোকান" required /></label>
+              <label><span data-i18n="Business phone (optional)">ব্যবসার ফোন (না দিলেও চলে)</span><input id="profilePhone" name="phone" type="tel" maxlength="25" autocomplete="tel" inputmode="tel" data-i18n-placeholder="For example: 01XXXXXXXXX" placeholder="যেমন: 01XXXXXXXXX" /></label>
+              <label><span data-i18n="District or area (optional)">জেলা বা এলাকা (না দিলেও চলে)</span><input id="profileDistrict" name="district" type="text" maxlength="80" autocomplete="address-level1" /></label>
+              <label><span data-i18n="Business started (year, optional)">ব্যবসা শুরুর সাল (না দিলেও চলে)</span><input id="profileStartedYear" name="startedYear" type="number" min="1900" max="2100" step="1" inputmode="numeric" /></label>
+              <label><span data-i18n="Trade license (optional)">ট্রেড লাইসেন্স (না দিলেও চলে)</span><select id="profileTradeLicense" name="tradeLicense"><option value="unspecified" data-i18n="Prefer not to say">বলতে চাই না</option><option value="yes" data-i18n="Yes">আছে</option><option value="no" data-i18n="No">নেই</option><option value="pending" data-i18n="In progress">চলছে</option></select></label>
+            </div>
+            <label><span data-i18n="Shop address or locality (optional)">দোকানের ঠিকানা বা এলাকা (না দিলেও চলে)</span><textarea id="profileAddress" name="address" rows="2" maxlength="300" autocomplete="street-address"></textarea></label>
+            <p class="profile-safety-note" data-i18n="For your safety, do not enter NID, bank account or card numbers, passwords, or OTP codes here.">নিরাপত্তার জন্য এখানে NID, ব্যাংক বা কার্ড নম্বর, পাসওয়ার্ড বা OTP লিখবেন না।</p>
+            <div class="profile-actions"><button id="saveProfileLocal" class="primary" type="submit" data-i18n="Save on this device">এই ডিভাইসে রাখুন</button><button id="loadProfileCloud" class="secondary" type="button" data-i18n="Load from Google">Google থেকে আনুন</button><button id="saveProfileCloud" class="secondary" type="button" data-i18n="Save to Google">Google-এ রাখুন</button></div>
+            <p id="profileStatus" class="muted" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+      <div data-panel="loans" id="loansPanel" hidden>
+        <section class="page-heading"><p class="eyebrow" data-i18n="Loan readiness">ঋণের প্রস্তুতি</p><h1 data-i18n="Understand where you stand">জেনে নিন আপনার প্রস্তুতি</h1><p data-i18n="Start with your records, then compare published loan requirements.">আগে নিজের হিসাব দেখুন, তারপর ব্যাংকের শর্তের সঙ্গে মিলিয়ে নিন।</p></section>
+        <section class="card simulator-card" aria-labelledby="simTitle">
+          <div class="card-heading"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-grow"/></svg></span><div><p class="eyebrow" data-i18n="Explore before borrowing">ঋণের আগে দেখে নিন</p><h2 id="simTitle" data-i18n="What if you take this loan?">এই ঋণ নিলে কী হতে পারে?</h2></div></div>
+          <p class="muted" data-i18n="Change your assumptions to compare cash pressure. This calculator runs on your device; it does not change your ledger or send data to AI.">নগদ টাকার চাপ বুঝতে নিজের অনুমান বদলে দেখুন। হিসাব এই ডিভাইসেই হয়; খাতা বদলায় না, AI-তেও কিছু যায় না।</p>
+          <form id="simForm" novalidate>
+            <div class="grid">
+              <label><span data-i18n="Proposed loan (৳)">যে ঋণ নিতে চান (৳)</span><input id="simPrincipal" type="number" min="1" max="1000000000" value="100000" inputmode="decimal" /></label>
+              <label><span data-i18n="Assumed annual interest (%)">ধরা বার্ষিক সুদ (%)</span><input id="simAnnualRate" type="number" min="0" max="100" step="any" value="12" inputmode="decimal" /></label>
+              <label><span data-i18n="Term (months)">মেয়াদ (মাস)</span><input id="simMonths" type="number" min="1" max="360" step="1" value="12" inputmode="numeric" /></label>
+              <label><span data-i18n="Expected monthly cash collections (৳)">মাসে হাতে আসা টাকা (৳)</span><input id="simInflow" type="number" min="0" max="10000000000" step="any" inputmode="decimal" /></label>
+              <label><span data-i18n="Monthly costs excluding debt payments (৳)">ঋণের কিস্তি ছাড়া মাসিক খরচ (৳)</span><input id="simOutflow" type="number" min="0" max="10000000000" step="any" inputmode="decimal" /></label>
+              <label><span data-i18n="Other monthly debt payments (৳)">অন্য ঋণের মাসিক কিস্তি (৳)</span><input id="simExisting" type="number" min="0" max="10000000000" step="any" inputmode="decimal" /></label>
+              <label><span data-i18n="Cash available after planned loan use (৳)">ঋণের পরিকল্পিত ব্যবহার শেষে হাতে নগদ (৳)</span><input id="simOpening" type="number" min="0" max="10000000000" step="any" inputmode="decimal" /></label>
+              <label><span data-i18n="Collections fall by (%)">আয় কমলে (%)</span><span class="range-value" id="simSalesDropValue" aria-hidden="true">২০%</span><input id="simSalesDrop" type="range" min="0" max="100" step="1" value="20" aria-describedby="simStressNote" /></label>
+              <label><span data-i18n="Costs rise by (%)">খরচ বাড়লে (%)</span><span class="range-value" id="simCostRiseValue" aria-hidden="true">১০%</span><input id="simCostRise" type="range" min="0" max="200" step="1" value="10" aria-describedby="simStressNote" /></label>
+            </div>
+            <p id="simStressNote" class="muted" data-i18n="Adjust the sliders for lower cash collections and higher costs. Exact assumptions appear with your results.">আয় কমা বা খরচ বাড়ার slider নাড়িয়ে দেখুন। ফলাফলের সঙ্গে সঠিক হিসাব দেখাবে।</p>
+            <div class="row"><button id="simCalculate" class="primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-grow"/></svg><span data-i18n="Compare scenarios">কী হতে পারে মিলিয়ে দেখুন</span></button><button id="simUseRecords" type="button" class="secondary" data-i18n="Copy averages from my records">আমার খাতা থেকে গড় নিন</button></div>
+          </form>
+          <p id="simRecordsNote" class="muted" role="status"></p>
+          <p id="simStatus" class="muted" role="status" aria-live="polite"></p>
+          <div id="simResults" class="scenario-table-wrap" role="region" tabindex="0" aria-label="পরিস্থিতির তুলনা" data-i18n-aria-label="Scenario comparison"></div>
+          <p class="assumptions-note" data-i18n="Illustration, not a forecast or loan offer. Fixed reducing-balance interest and equal monthly payments; fees, insurance, taxes, seasonality and daily timing are excluded. Loan proceeds are not added to opening cash. Defaults of 12% and 12 months are examples, not a lender quote.">এটা শুধু একটা উদাহরণ, ভবিষ্যদ্বাণী বা ঋণের প্রস্তাব নয়। সুদ ও মাসিক কিস্তি সমান ধরা হয়েছে; ফি, বিমা, কর, মৌসুমি পরিবর্তন ও দিনভিত্তিক হিসাব ধরা হয়নি। হাতে থাকা নগদের সঙ্গে ঋণের টাকা আবার যোগ করা হয় না। ১২% ও ১২ মাস শুধু উদাহরণ, ঋণদাতার কথা নয়।</p>
+        </section>
+        <section class="card passport-card" aria-labelledby="passportTitle">
+          <div class="card-heading"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><div><p class="eyebrow" data-i18n="From records to preparation">হিসাব থেকে প্রস্তুতি</p><h2 id="passportTitle" data-i18n="Business readiness passport">ব্যবসার প্রস্তুতি পাসপোর্ট</h2></div></div>
+          <p class="muted" data-i18n="Create a local report from your saved business profile, current ledger and loan-check fields below. No AI call or automatic sharing.">আপনার রাখা ব্যবসার তথ্য, এখনকার খাতা ও নিচের ঋণের তথ্য দিয়ে রিপোর্ট তৈরি হবে — এই ডিভাইসেই। AI-তে কিছু যায় না, নিজে থেকে কাউকে পাঠানোও হয় না।</p>
+          <p class="assumptions-note" data-i18n="Self-reported information, not independently verified. This is not a bank certificate, credit score or loan approval.">এগুলো আপনি নিজে যা লিখেছেন তাই; কেউ আলাদা করে যাচাই করেনি। এটা ব্যাংকের সনদ, ক্রেডিট স্কোর বা ঋণ মঞ্জুরি নয়।</p>
+          <div class="row"><button id="passportBuild" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span data-i18n="Preview my passport">আমার পাসপোর্ট দেখুন</span></button><a class="text-link" href="#profile" data-i18n="Complete business profile">ব্যবসার পরিচিতি পূরণ করুন</a></div>
+          <p id="passportStatus" class="muted" role="status" aria-live="polite"></p>
+          <div id="passportPreview" class="passport-preview"></div>
+          <div id="passportDownloads" class="row" hidden><button id="passportHtml" type="button" class="secondary" data-i18n="Download printable HTML">প্রিন্ট করার ফাইল (HTML)</button><button id="passportJson" type="button" class="secondary" data-i18n="Download report JSON">ডেটা ফাইল (JSON)</button></div>
+          <p class="muted" data-i18n="Generated locally. Phone, address, transaction notes and account identifiers are not included. Protect downloaded files; they are not encrypted.">এই ডিভাইসেই তৈরি হয়। ফোন, ঠিকানা, হিসাবের নোট ও অ্যাকাউন্টের তথ্য এতে থাকে না। ফাইলটি এনক্রিপ্ট করা নয়, তাই নিরাপদে রাখুন।</p>
+          <p class="muted" data-i18n="Open this HTML file in a browser and use Print / Save as PDF if needed.">ফাইলটি ব্রাউজারে খুলে দরকার হলে Print বা Save as PDF করুন।</p>
+        </section>
+        <section class="card">
+          <div class="card-heading">
+            <span class="section-icon"><svg class="icon"><use href="#icon-grow"/></svg></span>
+            <h2 data-i18n="Business health">ব্যবসার অবস্থা</h2>
+          </div>
+          <div class="grid">
+            <label><span data-i18n="Loan amount you are considering (৳)">যে পরিমাণ ঋণ ভাবছেন (৳)</span><input id="loanAmount" type="number" inputmode="decimal" min="0" step="1000" value="100000" /></label>
+            <label><span data-i18n="AI answer language">AI-এর উত্তরের ভাষা</span><select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
+          </div>
+          <div class="scores">
+            <div class="score"><span class="muted" data-i18n="Financial health">আর্থিক স্বাস্থ্য</span><strong id="healthVal">–</strong><span id="healthLevel" class="score-level"></span></div>
+            <div class="score"><span class="muted" data-i18n="Loan readiness">ঋণের প্রস্তুতি</span><strong id="loanVal">–</strong><span id="loanLevel" class="score-level"></span></div>
+          </div>
+          <p id="scoreNote" class="muted"></p>
+          <p class="muted" data-i18n="Requesting advice sends only your business summary to cloud AI.">পরামর্শ চাইলে শুধু ব্যবসার সারসংক্ষেপ ইন্টারনেটের AI-তে যাবে।</p>
+          <div class="row"><button id="analyze" data-i18n="Get AI advice">AI-এর পরামর্শ নিন</button><span id="adviceStatus" class="muted" role="status"></span></div>
+          <div id="advice" class="advice"></div>
+          <details id="privacy" class="advanced hidden">
+            <summary data-i18n="What is sent for this advice?">এই পরামর্শের জন্য কী পাঠানো হয়?</summary>
+            <p class="muted" data-i18n="Only the summary below is sent for advice, not individual transactions or notes.">পরামর্শের জন্য নিচের সারসংক্ষেপ পাঠানো হয়, আলাদা হিসাব বা বিবরণ নয়।</p>
+            <pre id="sentData"></pre>
+          </details>
+        </section>
+        <section class="card"><h2 data-i18n="Find suitable loan products">ঋণের শর্ত মিলিয়ে দেখুন</h2><p class="muted" data-i18n="Uses the loan amount above. Matches are indicators, not approval. Demo products are fictional.">উপরে দেওয়া ঋণের পরিমাণ ব্যবহার হবে। শর্ত মেলা মানে ঋণ অনুমোদন নয়। ডেমো পণ্যগুলো কাল্পনিক।</p><div class="grid"><label><span data-i18n="Business age (completed months)">ব্যবসার বয়স (পূর্ণ মাস)</span><input id="businessMonths" type="number" inputmode="numeric" min="0" step="1" placeholder="যেমন: ২৪" data-i18n-placeholder="For example: 24" /></label><label><span data-i18n="Applicant age (optional)">আবেদনকারীর বয়স (না দিলেও চলে)</span><input id="applicantAge" type="number" inputmode="numeric" min="18" step="1" placeholder="যেমন: ৩৫" data-i18n-placeholder="For example: 35" /></label></div><label class="check-label"><input id="hasTradeLicense" type="checkbox" /><span data-i18n="I have a valid trade license">আমার বৈধ ট্রেড লাইসেন্স আছে</span></label><button id="matchLoans" data-i18n="Check loan matches">শর্ত মিলিয়ে দেখুন</button><p id="loanMatchStatus" class="muted" role="status"></p><div id="loanMatches" class="loan-grid"></div></section>
+      </div>
+      <div data-panel="assistant" id="assistantPanel" hidden>
+        <section class="page-heading"><p class="eyebrow" data-i18n="AI assistant">AI সহকারী</p><h1 data-i18n="A little help, whenever you need it">প্রয়োজনে পাশে আপনার সহকারী</h1><p data-i18n="Ask about your records or verified loan information.">আপনার হিসাব বা যাচাই করা ঋণের তথ্য নিয়ে প্রশ্ন করুন।</p></section>
+        <section class="card account-card"><span class="section-icon"><svg class="icon"><use href="#icon-shield"/></svg></span><div><h2 data-i18n="Connect your Google account">Google অ্যাকাউন্ট যুক্ত করুন</h2><p class="muted" data-i18n="Sign-in keeps database access limited to your own account.">সাইন ইন করলে শুধু আপনার অ্যাকাউন্টের হিসাব ব্যবহার করা হবে।</p></div><div class="row"><button id="signInChat" data-i18n="Sign in with Google">Google দিয়ে সাইন ইন</button><button id="signOutChat" class="secondary" data-i18n="Sign out" hidden>সাইন আউট</button></div></section>
+        <section class="card assistant-card"><div class="card-heading"><span class="section-icon"><svg class="icon"><use href="#icon-chat"/></svg></span><h2 data-i18n="Ask the app">সহকারীকে প্রশ্ন করুন</h2></div><p class="eyebrow" data-i18n="Try a question">এভাবে প্রশ্ন করতে পারেন</p><div class="question-examples"><button class="question-example secondary" data-question="Show my business summary" data-i18n="Show my business summary">আমার ব্যবসার সারসংক্ষেপ দেখাও</button><button class="question-example secondary" data-question="What does IDLC require?" data-i18n="What does IDLC require?">IDLC ঋণের জন্য কী লাগে?</button></div><label for="chatQuestion" class="sr-only" data-i18n="Ask the app">সহকারীকে প্রশ্ন করুন</label><textarea id="chatQuestion" rows="4" placeholder="যেমন: ট্রেড লাইসেন্স ছাড়া IDLC-তে আবেদন করা যাবে?" data-i18n-placeholder="For example: Can I apply to IDLC without a trade license?"></textarea><div class="composer-tools"><button id="takeChatPhoto" class="media-button" type="button"><svg class="icon"><use href="#icon-camera"/></svg><span data-i18n="Take photo">ছবি তুলুন</span></button><button id="chooseChatPhoto" class="media-button" type="button"><svg class="icon"><use href="#icon-image"/></svg><span data-i18n="Choose photo">ছবি বাছুন</span></button><button id="recordChatVoice" class="media-button" type="button" aria-pressed="false" data-i18n="Speak">মুখে বলুন</button></div><input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden /><input id="chatPhotoInput" type="file" accept="image/*" hidden /><label class="voice-choice"><span data-i18n="Voice language">কথা বলার ভাষা</span><select id="chatVoiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select></label><p id="chatMediaStatus" class="muted" role="status" aria-live="polite"></p><div id="chatPhotoPreview" class="image-preview hidden"><img id="chatPhotoImage" data-i18n-alt="Selected question photo" alt="বাছাই করা প্রশ্নের ছবি" /><button id="removeChatPhoto" class="secondary" type="button" data-i18n="Remove photo">ছবি সরান</button></div><div class="chat-submit"><p class="privacy-note"><svg class="icon"><use href="#icon-shield"/></svg><span data-i18n="Photos are sent to cloud AI only with your permission. Review voice text before sending.">অনুমতি ছাড়া ছবি ইন্টারনেটের AI-তে যায় না। মুখে বলা লেখাটা দেখে নিয়ে তারপর পাঠান।</span></p><button id="askChat" class="primary"><span data-i18n="Send question">প্রশ্ন পাঠান</span><svg class="icon"><use href="#icon-arrow"/></svg></button></div><p id="chatStatus" class="muted" role="status" aria-live="polite"></p><div id="chatAnswer" class="advice"></div><details class="advanced"><summary data-i18n="Sources and tools used">তথ্যের উৎস ও ব্যবহৃত টুল</summary><div id="chatTrace" class="trace"></div></details><p class="disclaimer" data-i18n="AI can make mistakes. Check amounts and sources. Loan decisions belong to the lender.">AI ভুল করতে পারে। টাকার পরিমাণ ও তথ্যের উৎস মিলিয়ে দেখুন। ঋণের সিদ্ধান্ত ঋণদাতার।</p></section>
+      </div>
+      <footer class="page-footer"><svg class="icon"><use href="#icon-shield"/></svg><p data-i18n="Saved on this device unless you enable account sync.">অ্যাকাউন্ট সমন্বয় চালু না করা পর্যন্ত হিসাব এই ডিভাইসেই থাকে।</p></footer>
     </main>
-
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
