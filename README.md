@@ -1,6 +1,6 @@
 <div align="center">
 
-# SME Capital Engine
+# Tally Sohayok
 
 ### From a sentence in Bangla to a loan-ready business.
 
@@ -23,7 +23,7 @@
 
 ## In one line
 
-A shop owner types **"আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"**. SME Capital Engine turns that sentence into bookkeeping, then into a health score and plain-Bangla advice, and finally into a checklist of which real loan products the business fits.
+A shop owner types **"আজ দোকানের ভাড়া ৫০০০ টাকা দিলাম"**. Tally Sohayok turns that sentence into bookkeeping, then into a health score and plain-Bangla advice, and finally into a checklist of which real loan products the business fits.
 
 No forms and no accounting jargon. The dashboard ledger stays in the browser until the owner signs in and explicitly enables Merge with Google account. The MCP assistant can read or add entries to the owner's UID-scoped Firestore ledger, with explicit confirmation before a write.
 
@@ -57,7 +57,7 @@ The badge in the top bar always shows where the last AI request ran: **On-device
 
 Small businesses keep Bangladesh running, yet most of them are invisible to formal finance.
 
-| What owners face today | What SME Capital Engine changes |
+| What owners face today | What Tally Sohayok changes |
 |---|---|
 | Records live in notebooks, memory or nowhere | Bookkeeping is one sentence in their own language |
 | Accounting apps are complex and English-first | Bangla-first; AI understands everyday wording |
@@ -319,7 +319,7 @@ A second 2026-12-22 Hosting release restyles all five screens for shop owners us
 - Gold is used only as an accent. The solid gold fill is reserved for the single main button on a screen (add a transaction, save profile, compare loan scenarios, send a question), so the primary action is unambiguous. Secondary buttons, links, active navigation, icons, focus rings and the cash-surplus figure use gold borders or gold text.
 - Mobile bottom navigation is fixed and shows short Bengali labels — হোম, খাতা, ব্যবসা, ঋণ, AI সহকারী — with 100px of bottom padding on `main` so the bar never covers the last control. Larger screens keep the centred top bar.
 - The previous light shop-book styling for the Ledger header, totals and entry list was replaced rather than layered on top, so no light panel remains on any page.
-- The visible brand line is transliterated Bengali (এসএমই ক্যাপিটাল ইঞ্জিন); the English product name stays in the page `title` and the brand link's `aria-label`, and reverting the brand line is a one-line change in `index.html`.
+- The visible brand line is transliterated Bengali (ট্যালি সহায়ক); the English product name stays in the page `title` and the brand link's `aria-label`, and reverting the brand line is a one-line change in `index.html`.
 
 Verified before and after deployment: all seven test commands, `npm run build`, and `git diff --check`. The deployed CSS was byte-compared with the local production build (identical), the live page was rendered in a browser to confirm the actual tokens, and `axe-core` reported 0 violations on both the local and live Home page. The one remaining "incomplete" item is axe's color-contrast rule, which cannot evaluate text placed on the page's gradient glow; those pairs were checked by hand at 6.8:1 or better. Mobile Home, Ledger, Business profile, Loan readiness (including the simulator's card-style result rows) and AI assistant were captured in a 390px-wide render — see `docs/screenshots/testing/dark-gold-*.png`. This release changed `index.html`, `src/style.css` and the navigation label strings in `src/i18n.js` only: no JavaScript behaviour, Firestore rules, Worker, account data or stored records were touched.
 
@@ -383,7 +383,7 @@ The MVP is the first step towards one platform where a small business can do eve
 
 ## বাংলায় সংক্ষেপে
 
-**SME Capital Engine** (এসএমই ক্যাপিটাল ইঞ্জিন) বাংলাদেশের ছোট ব্যবসায়ীদের জন্য একটি সহজ অ্যাপ। নিজের ভাষায় লিখুন, অ্যাপ হিসাব সাজিয়ে দেবে।
+**Tally Sohayok** (ট্যালি সহায়ক) বাংলাদেশের ছোট ব্যবসায়ীদের জন্য একটি সহজ অ্যাপ। নিজের ভাষায় লিখুন, অ্যাপ হিসাব সাজিয়ে দেবে।
 
 **নতুন হলে এভাবে শুরু করুন — ৫ ধাপ:**
 
@@ -405,7 +405,7 @@ The MVP is the first step towards one platform where a small business can do eve
 
 <div align="center">
 
-**SME Capital Engine** · Built for **AI Builders Congress 2026**
+**Tally Sohayok** · Built for **AI Builders Congress 2026**
 
 *হিসাব থেকে সক্ষমতা, সক্ষমতা থেকে প্রবৃদ্ধি।*
 

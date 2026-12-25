@@ -75,7 +75,7 @@ app.get("/health", (req, res) => {
 app.get("/", (req, res) => {
   res.type("text/plain").send(
     [
-      "SME Capital Engine — MCP সার্ভার",
+      "Tally Sohayok — MCP সার্ভার",
       `ডেটাবেস: ${store.backend}`,
       `টুল: ${TOOL_NAMES.join(", ")}`,
       "MCP endpoint: POST /mcp  (JSON-RPC 2.0)",
@@ -129,7 +129,7 @@ for (const method of ["get", "delete"]) {
 }
 
 app.listen(PORT, () => {
-  console.log(`[mcp] SME Capital Engine MCP সার্ভার চালু হয়েছে — http://${HOST}:${PORT}/mcp`);
+  console.log(`[mcp] Tally Sohayok MCP সার্ভার চালু হয়েছে — http://${HOST}:${PORT}/mcp`);
   console.log(`[mcp] ডেটাবেস: ${store.backend} | টুল: ${TOOL_NAMES.length}`);
   console.log(`[mcp] Firebase Auth: ${AUTH_REQUIRED ? "প্রয়োজন" : "লোকাল ডেভে ঐচ্ছিক"}`);
 });

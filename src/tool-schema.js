@@ -72,7 +72,7 @@ export function toFunctionDeclarations(tools) {
 
 export function buildToolPrompt({ question, context, language, hasImage = false }) {
   const langName = language === "bn" ? "সহজ বাংলা" : "simple English";
-  return `You are the assistant inside SME Capital Engine, an app for small businesses in Bangladesh.
+  return `You are the assistant inside Tally Sohayok, an app for small businesses in Bangladesh.
 Answer in ${langName}, in short sentences, under 180 words.
 
 Rules:

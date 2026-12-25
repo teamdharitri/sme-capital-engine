@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "MCP server that exposes the SME Capital Engine knowledge base and business database to the in-app chatbot",
+  "description": "MCP server that exposes the Tally Sohayok knowledge base and business database to the in-app chatbot",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

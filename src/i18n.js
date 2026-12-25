@@ -2,7 +2,7 @@ export const LANGUAGE_KEY = "sme-ui-language";
 
 // English keys are also the English copy. Values are the Bengali copy.
 export const translations = {
-  "SME Capital Engine": "এসএমই ক্যাপিটাল ইঞ্জিন",
+  "Tally Sohayok": "ট্যালি সহায়ক",
   "Your business companion": "আপনার ব্যবসার সঙ্গী",
   "Home": "হোম",
   "Book": "খাতা",
