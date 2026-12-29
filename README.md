@@ -405,7 +405,7 @@ The MVP is the first step towards one platform where a small business can do eve
 
 ---
 
-## Trust Score guard rails for the loan simulator (release pending)
+## Trust Score guard rails for the loan simulator (deployed 2026-12-26)
 
 An **input trust score** (আস্থা স্কোর) is built into the What-if loan screen and the MCP assistant. The same deterministic formula runs on the device and on the Worker, so the user and the chatbot always agree:
 
