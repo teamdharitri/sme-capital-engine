@@ -153,6 +153,7 @@ The live app includes the features below, plus Google sign-in and an MCP assista
 | | Google sign-in | Scopes MCP ledger access to the verified Firebase UID |
 | | Cloud transparency panel | Shows exactly what was sent |
 | | App Check + reCAPTCHA Enterprise | Only the real app can call the AI |
+| | Input Trust Score | 0–100 score comparing the simulator inputs to the ledger, business-age and SME industry ranges; locks inflated or zero-expense inputs and gates the Calculate button until at least 30 days / 5 entries exist |
 | **Finance** | Loan Matching | Verified products with sources and verification dates |
 | | Readiness checklist | Applicant age and trade licence, met / not met / not published |
 
@@ -166,6 +167,7 @@ The live app includes the features below, plus Google sign-in and an MCP assista
 | Income, expense and profit | Deterministic code | Money must be exact |
 | Charts, percentages and trends | Deterministic code | Same records, same chart, every time; nothing is estimated by AI |
 | Health and readiness scores | Fixed, explainable formulas | Same input, same score, every time |
+| Input Trust Score (same formula on device and MCP) | Fixed, explainable formulas | Same inputs always return the same 0–100 score; prevents inflated loan requests; same response on or off the device |
 | Advice and explanation | **AI** (cloud) | Turns numbers into plain-language actions |
 | Loan Matching | Rules over verified data | AI must never invent loan terms |
 
@@ -400,6 +402,20 @@ The MVP is the first step towards one platform where a small business can do eve
 **সৎ কথা:** এটি নগদ টাকা আসা-যাওয়ার খাতা, আসল লাভ-ক্ষতির পূর্ণ হিসাব নয়। স্কোর ভালো হলেই ব্যাংক ঋণ দেবে — তা নয়। অ্যাপ ঋণ অনুমোদনের প্রতিশ্রুতি দেয় না; সিদ্ধান্ত ব্যাংক বা ঋণদাতার।
 
 **এখনো যা নেই:** বাকি টাকার পূর্ণ খাতা, সম্পদ-দায়ের হিসাব, আলাদা ব্যাকআপ বা এক্সপোর্ট, সতর্কবার্তা, ব্যবসার সেরা জায়গার পরামর্শ, কমিউনিটি ও মানব উপদেষ্টা।
+
+---
+
+## Trust Score guard rails for the loan simulator (release pending)
+
+An **input trust score** (আস্থা স্কোর) is built into the What-if loan screen and the MCP assistant. The same deterministic formula runs on the device and on the Worker, so the user and the chatbot always agree:
+
+- **Consistency 35%** — simulator monthly inflow vs the ledger's recorded monthly average.
+- **Completeness 20%** — span days and number of entries in the ledger (at least 30 days / 5 entries to unlock the simulator).
+- **Recency 15%** — how regularly the owner has been recording (active days, not total span).
+- **Benchmark 20%** — inflow / outflow vs conservative Bangladesh SME ranges for the owner's business type (Grocery, Tea stall, Restaurant, Tailor, etc.). Hidden inflation is flagged as a danger.
+- **Verification 10%** — trade-license and business-age signals from the saved business profile.
+
+Each input field also gets a small inline warning (lime info / amber warning / red danger). The Calculate button stays locked until the score is non-zero AND at least 30 days / 5 entries exist; the locked state explains what to record first. The tool exposes `evaluate_input_trust` to the MCP assistant and returns `{ score, level, canSimulate, issues, breakdown, ledger }` — same payload as the on-device card. New / updated tests: `tests/trust-score-check.mjs`, `mcp/scripts/smoke.mjs` (16/16, including two new cases), `mcp/scripts/worker-check.mjs` (7/7), `mcp/scripts/tools-authz-check.mjs` (3/3) and `mcp/scripts/client-check.mjs` (8/8). All 8 app test suites, the production build, and the MCP smoke run still pass.
 
 ---
 

@@ -44,7 +44,7 @@ try {
   const client = await import("../../src/mcp-client.js");
 
   const tools = await client.connectMcp();
-  check("অ্যাপের ক্লায়েন্ট tools/list আনতে পারে", tools.length === 7, tools.map((t) => t.name).join(", "));
+  check("অ্যাপের ক্লায়েন্ট tools/list আনতে পারে", tools.length === 8, tools.map((t) => t.name).join(", "));
   check(
     "প্রতিটি টুলের ইনপুট স্কিমা এসেছে",
     tools.every((t) => t.inputSchema && typeof t.inputSchema === "object"),

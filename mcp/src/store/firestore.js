@@ -30,6 +30,17 @@ export function createFirestoreStore() {
       return doc.exists ? toPublicProduct({ id: doc.id, ...doc.data() }) : null;
     },
 
+    async getProfile(uid) {
+      if (!uid) return null;
+      const doc = await db
+        .collection("businesses")
+        .doc(uid)
+        .collection("profile")
+        .doc("details")
+        .get();
+      return doc.exists ? { id: doc.id, ...doc.data() } : null;
+    },
+
     async listTransactions(businessId, { from, to, limit = 50 } = {}) {
       let query = transactionsOf(businessId).orderBy("date", "desc");
       if (from) query = query.where("date", ">=", from);

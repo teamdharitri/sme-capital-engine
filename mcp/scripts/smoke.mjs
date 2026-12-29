@@ -79,7 +79,8 @@ try {
 
   const list = await rpc("tools/list", {});
   const toolNames = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list ৭টি টুল ফেরত দেয়", toolNames.length === 7, toolNames.join(", "));
+  check("tools/list ৮টি টুল ফেরত দেয়", toolNames.length === 8, toolNames.join(", "));
+  check("evaluate_input_trust তালিকায় আছে", toolNames.includes("evaluate_input_trust"));
 
   // ১) RAG অনুসন্ধান
   const knowledge = await rpc("tools/call", {
@@ -169,6 +170,42 @@ try {
     "get_business_summary ডেটাবেসের সংখ্যা দিয়ে স্কোর দেয়",
     summaryData.income === 1200,
     `income=${summaryData.income}, health=${summaryData.financialHealthScore}, readiness=${summaryData.loanReadinessScore}`
+  );
+
+  // ৫) ইনপুট ট্রাস্ট স্কোর (নতুন)
+  const trustRealistic = await rpc("tools/call", {
+    name: "evaluate_input_trust",
+    arguments: { monthlyInflow: 1000, monthlyOutflow: 700, principal: 50000 },
+  });
+  const trustRealisticData = payload(trustRealistic);
+  check(
+    "evaluate_input_trust বিশ্বাসযোগ্য আউটপুট দেয়",
+    typeof trustRealisticData.score === "number"
+      && trustRealisticData.score >= 0 && trustRealisticData.score <= 100
+      && ["strong", "fair", "needs-work"].includes(trustRealisticData.level)
+      && trustRealisticData.canSimulate === false,
+    `score=${trustRealisticData.score}, level=${trustRealisticData.level}, canSimulate=${trustRealisticData.canSimulate}`
+  );
+  check(
+    "evaluate_input_trust breakdown পাঁচটা উপাদান দেয়",
+    Object.keys(trustRealisticData.breakdown ?? {}).length === 5,
+    Object.keys(trustRealisticData.breakdown ?? {}).join(",")
+  );
+  const trustInflated = await rpc("tools/call", {
+    name: "evaluate_input_trust",
+    arguments: { monthlyInflow: 5_000_000, monthlyOutflow: 100, principal: 200000 },
+  });
+  const trustInflatedData = payload(trustInflated);
+  check(
+    "evaluate_input_trust অতিরঞ্জিত আয়ে danger issue দেয়",
+    trustInflatedData.issues.some((issue) => issue.severity === "danger"
+      && issue.message.includes("এত বেশি আয়")),
+    trustInflatedData.issues.map((i) => `${i.severity}:${i.message}`).join(" | ")
+  );
+  check(
+    "evaluate_input_trust কম ইনপুটে আগের trustScore-এর সমান নম্বর দেয়",
+    trustInflatedData.score < trustRealisticData.score,
+    `realistic=${trustRealisticData.score}, inflated=${trustInflatedData.score}`
   );
 
   const failed = results.filter((r) => !r.ok);

@@ -10,6 +10,7 @@ import {
   monthlyInstallment,
   summarize,
 } from "../../src/scores.js";
+import { trustScore } from "../../src/trust-score.js";
 import { createRetriever } from "./retrieve.js";
 
 const text = (payload) => ({
@@ -48,6 +49,7 @@ export const TOOL_NAMES = [
   "get_loan_product",
   "check_eligibility",
   "get_business_summary",
+  "evaluate_input_trust",
   "list_transactions",
   "add_transaction",
 ];
@@ -203,6 +205,59 @@ export function registerTools(server, store, { userId = "local-development" } = 
         assumedRatePercentPerYear: LOAN_RATE * 100,
         assumedMonths: LOAN_MONTHS,
         note: "স্কোর ও কিস্তি সূচক — এগুলো কোনো ব্যাংকের সিদ্ধান্ত নয়।",
+      });
+    }
+  );
+
+  server.registerTool(
+    "evaluate_input_trust",
+    {
+      title: "লোন ইনপুটের আস্থা স্কোর যাচাই",
+      description:
+        "Compare the owner's self-reported loan-simulator numbers (monthly inflow, outflow, proposed principal) against their own recorded ledger and conservative Bangladesh SME industry ranges. Returns a 0-100 trust score, level (strong / fair / needs-work), a list of issues with severities (ok / info / warning / danger), and whether the simulator may proceed (canSimulate). Deterministic — same inputs always produce the same score, no AI involved. Call this whenever the owner asks whether their self-reported numbers would convince a lender, or when you must explain why a calculated loan readiness might be unrealistic. Source: same fixed formula the home-screen Trust Score card uses; consistency 35%, completeness 20%, recency 15%, benchmark 20%, verification 10%.",
+      inputSchema: {
+        monthlyInflow: z.number().min(0).describe("Owner's expected average monthly cash collections in BDT"),
+        monthlyOutflow: z.number().min(0).describe("Owner's expected average monthly operating costs in BDT (excluding debt payments)"),
+        principal: z.number().min(0).describe("Proposed loan principal in BDT"),
+        businessMonths: z.number().int().min(0).optional()
+          .describe("Business age in completed months, only if the owner entered it; omitted when unknown"),
+      },
+    },
+    async ({ monthlyInflow, monthlyOutflow, principal, businessMonths }) => {
+      const businessId = userId;
+      const [transactions, profile] = await Promise.all([
+        store.listTransactions(businessId, { limit: 500 }),
+        store.getProfile ? store.getProfile(businessId) : Promise.resolve(null),
+      ]);
+      const summary = summarize(transactions);
+      const result = trustScore(
+        { monthlyInflow, monthlyOutflow, principal },
+        summary,
+        {
+          ...(profile || {}),
+          businessMonths: Number.isFinite(businessMonths) ? businessMonths : undefined,
+        },
+      );
+      const breakdown = Object.fromEntries(
+        Object.entries(result.breakdown).map(([key, entry]) => [key, {
+          score: entry.score, weight: entry.weight, severity: entry.severity,
+        }])
+      );
+      return text({
+        score: result.score,
+        level: result.level,
+        canSimulate: result.canSimulate,
+        issues: result.issues,
+        breakdown,
+        ledger: result.ledger
+          ? {
+              income: Math.round(result.ledger.income),
+              expense: Math.round(result.ledger.expense),
+              profit: Math.round(result.ledger.profit),
+            }
+          : null,
+        profileFound: Boolean(profile),
+        note: "এটি একটি সহায়ক স্কোর; চূড়ান্ত সিদ্ধান্ত সংশ্লিষ্ট ব্যাংকের।",
       });
     }
   );

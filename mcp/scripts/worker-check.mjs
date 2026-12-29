@@ -70,6 +70,9 @@ async function fakeFirestoreFetch(url, options = {}) {
       ],
     });
   }
+  if (parsed.pathname.endsWith("/profile/details")) {
+    return Response.json({ error: { message: "not found" } }, { status: 404 });
+  }
   if (parsed.pathname.endsWith("/transactions")) {
     return Response.json({
       name: `projects/${projectId}/databases/(default)/documents/businesses/${verifiedUid}/transactions/test-1`,
@@ -284,7 +287,8 @@ const list = await worker.fetch(
 const listBody = await parseMcpResponse(list);
 const toolNames = listBody.result?.tools?.map((tool) => tool.name) ?? [];
 assert.equal(list.status, 200);
-assert.equal(toolNames.length, 7);
+assert.equal(toolNames.length, 8);
+assert.ok(toolNames.includes("evaluate_input_trust"));
 assert.ok(verifiedTokens.some((entry) => entry.token === "valid-test-id-token"));
 assert.ok(verifiedTokens.every((entry) =>
   ["valid-test-id-token", "invalid-test-id-token"].includes(entry.token)
@@ -328,6 +332,28 @@ assert.ok(
     .every((request) => request.url.includes(`/businesses/${verifiedUid}`) || !request.url.includes("transactions"))
 );
 
+const trust = await callTool(8, "evaluate_input_trust", {
+  principal: 100000,
+  monthlyInflow: 60_000,
+  monthlyOutflow: 40_000,
+  businessMonths: 36,
+});
+assert.equal(typeof trust.score, "number");
+assert.ok(trust.score >= 0 && trust.score <= 100, `trust score out of range: ${trust.score}`);
+assert.ok(["strong", "fair", "needs-work"].includes(trust.level), `unexpected level: ${trust.level}`);
+assert.equal(trust.canSimulate, false,
+  "mock ledger has only 1 entry on 1 day, so canSimulate must be false");
+assert.equal(trust.profileFound, false, "mock profile path returns 404 in the stub");
+assert.equal(Object.keys(trust.breakdown ?? {}).length, 5, "breakdown must contain all 5 components");
+const trustProfileRequest = requests.find(
+  (request) =>
+    request.headers.authorization === "Bearer valid-test-id-token" &&
+    request.method === "GET" &&
+    request.url.includes("/profile/details")
+);
+assert.ok(trustProfileRequest, "evaluate_input_trust must read the owner's profile path");
+
 console.log("PASS  REST store encodes/decodes Firestore values and forwards only the ID token");
 console.log("PASS  Worker rejects missing/invalid tokens and disallowed origins");
 console.log("PASS  Worker MCP RAG, eligibility, owner-scoped ledger reads and writes");
+console.log("PASS  Worker MCP evaluate_input_trust uses owner-scoped profile + ledger");

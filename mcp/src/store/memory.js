@@ -31,6 +31,11 @@ export async function createMemoryStore() {
       return found ? toPublicProduct(found) : null;
     },
 
+    async getProfile() {
+      // মেমরি ব্যাকএন্ডে প্রোফাইল সংরক্ষিত হয় না — টেস্টিং ও লোকাল dev-এর জন্য।
+      return null;
+    },
+
     async listTransactions(businessId, { from, to, limit = 50 } = {}) {
       const all = transactions.get(businessId) ?? [];
       return all

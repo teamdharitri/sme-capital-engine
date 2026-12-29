@@ -116,6 +116,16 @@ export function createFirestoreRestStore({
       return doc ? toPublicProduct(decodeDocument(doc)) : null;
     },
 
+    async getProfile(uid) {
+      if (!uid) return null;
+      const doc = await request(
+        `/businesses/${encodeURIComponent(uid)}/profile/details`,
+        {},
+        { notFound: true }
+      );
+      return doc ? decodeDocument(doc) : null;
+    },
+
     async listTransactions(uid, { from, to, limit = 50 } = {}) {
       const filters = [];
       if (from) filters.push(fieldFilter("date", "GREATER_THAN_OR_EQUAL", from));
