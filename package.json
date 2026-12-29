@@ -12,6 +12,7 @@
     "test:interface": "node tests/interface-check.mjs",
     "test:transaction-review": "node tests/transaction-review-check.mjs",
     "test:loan-simulator": "node tests/loan-simulator-check.mjs",
+    "test:trust-score": "node tests/trust-score-check.mjs",
     "test:business-passport": "node tests/business-passport-check.mjs && node tests/decision-tools-check.mjs",
     "test:insights": "node tests/insights-check.mjs",
     "test:media-input": "node tests/media-input-check.mjs && node tests/media-flow-check.mjs && node tests/media-flow-check.mjs --sync-enabled && node tests/media-flow-check.mjs --profile-cloud-enabled"

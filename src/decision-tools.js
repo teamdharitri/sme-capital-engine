@@ -2,6 +2,7 @@ import { summarize } from "./scores.js";
 import { simulateLoan } from "./loan-simulator.js";
 import { t, setText, number, getLanguage } from "./i18n.js";
 import { buildBusinessPassport, passportRows, passportProductRows, passportToHtml } from "./business-passport.js";
+import { trustScore, fieldWarnings } from "./trust-score.js";
 
 const FIELDS = {
   principal: "simPrincipal", annualRate: "simAnnualRate", months: "simMonths",
@@ -20,6 +21,117 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
   let simulation = null;
   let calculated = false;
   let passportVisible = false;
+  let pendingFieldWarnings = {};
+  let trustSummary = null;
+
+  function profileForTrust() {
+    const base = getProfile() || {};
+    const monthsRaw = Number($("businessMonths")?.value);
+    return {
+      ...base,
+      businessMonths: Number.isFinite(monthsRaw) ? monthsRaw : undefined,
+    };
+  }
+
+  function readSimulatorInputs() {
+    const input = {};
+    for (const [key, id] of Object.entries(FIELDS)) {
+      const text = $(id).value.trim();
+      input[key] = text === "" ? NaN : Number(text);
+    }
+    return input;
+  }
+
+  function clearFieldWarning(id) {
+    const label = $(id)?.closest?.("label");
+    if (!label || typeof label.querySelector !== "function") return;
+    const existing = label.querySelector(".field-warn");
+    if (existing && typeof existing.remove === "function") existing.remove();
+  }
+
+  function paintFieldWarnings(warnings) {
+    if (!warnings) warnings = {};
+    for (const id of Object.keys(FIELDS)) clearFieldWarning(id);
+    for (const [id, info] of Object.entries(warnings)) {
+      const input = $(id);
+      if (!input) continue;
+      const label = input.closest && input.closest("label");
+      if (!label || !label.appendChild) continue;
+      const badge = document.createElement("small");
+      const kind = info.kind || "info";
+      badge.className = `field-warn warn-${kind}`;
+      badge.textContent = info.message || "";
+      label.appendChild(badge);
+    }
+  }
+
+  function renderTrust() {
+    const ledger = getLedger();
+    const summary = ledger.length ? summarize(ledger) : null;
+    const inputs = readSimulatorInputs();
+    trustSummary = trustScore(inputs, summary, profileForTrust());
+    pendingFieldWarnings = fieldWarnings(inputs, summary, profileForTrust());
+
+    const card = $("simTrustCard");
+    if (!card) return;
+    card.hidden = false;
+    $("simTrustNumber").textContent = String(trustSummary.score);
+    const levelEl = $("simTrustLevel");
+    levelEl.className = `trust-card-level lvl-${trustSummary.level}`;
+    if (!trustSummary.canSimulate) {
+      levelEl.textContent = t("Locked — record at least 30 days of income & expenses first");
+    } else if (trustSummary.level === "strong") {
+      levelEl.textContent = t("Strong — lenders will likely take this seriously");
+    } else if (trustSummary.level === "fair") {
+      levelEl.textContent = t("Fair — a few gaps you can close before applying");
+    } else {
+      levelEl.textContent = t("Needs work — apply the suggestions, then borrow");
+    }
+
+    const issueList = $("simTrustIssues");
+    issueList.replaceChildren();
+    for (const issue of trustSummary.issues) {
+      const li = document.createElement("li");
+      const sev = ["ok", "info", "warning", "danger"].includes(issue.severity)
+        ? issue.severity : "info";
+      li.className = `sev-${sev}`;
+      li.textContent = issue.message || "";
+      issueList.appendChild(li);
+    }
+    if (!trustSummary.issues.length) {
+      const li = document.createElement("li");
+      li.className = "sev-ok";
+      li.textContent = trustSummary.canSimulate
+        ? t("Trust ledger check passes.")
+        : t("Build the trust score by recording at least 30 days and 5 entries in your ledger.");
+      issueList.appendChild(li);
+    }
+
+    const ledgerEl = $("simTrustLedger");
+    if (trustSummary.ledger && Number.isFinite(trustSummary.ledger.income)) {
+      ledgerEl.textContent = t(
+        "Trust ledger check: ledger average monthly income is around ৳{income}; outflow ৳{expense}; profit ৳{profit}.",
+        {
+          income: number(Math.round(trustSummary.ledger.income)),
+          expense: number(Math.round(trustSummary.ledger.expense)),
+          profit: number(Math.round(trustSummary.ledger.profit)),
+        },
+      );
+    } else {
+      ledgerEl.textContent = "";
+    }
+
+    paintFieldWarnings(pendingFieldWarnings);
+
+    const btn = $("simCalculate");
+    if (btn) {
+      const validNumber = (v) => Number.isFinite(v) && v >= 0;
+      const simOk = validNumber(inputs.monthlyInflow) && inputs.monthlyInflow > 0;
+      btn.disabled = !(trustSummary.canSimulate && simOk);
+      btn.title = btn.disabled ? t("Calculator is locked while your trust score is below the threshold. {message}",
+        { message: levelEl.textContent }) : "";
+    }
+  }
 
   function renderSimulation() {
     $("simResults").replaceChildren();
@@ -78,11 +190,7 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
   }
 
   function calculate() {
-    const input = {};
-    for (const [key, id] of Object.entries(FIELDS)) {
-      const text = $(id).value.trim();
-      input[key] = text === "" ? NaN : Number(text);
-    }
+    const input = readSimulatorInputs();
     try {
       simulation = simulateLoan(input);
       renderSimulation();
@@ -98,11 +206,13 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
   $("simForm").addEventListener("submit", (event) => {
     event.preventDefault();
     calculated = true;
+    renderTrust();
     calculate();
   });
   for (const id of Object.values(FIELDS)) {
     $(id).addEventListener("input", () => {
       renderSliders();
+      renderTrust();
       if (calculated) calculate();
     });
   }
@@ -111,6 +221,14 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
     $("simCostRiseValue").textContent = `${number(Number($("simCostRise").value))}%`;
   }
   renderSliders();
+  const businessMonthsEl = $("businessMonths");
+  if (businessMonthsEl) {
+    businessMonthsEl.addEventListener("input", () => {
+      renderTrust();
+      if (passportVisible) renderPassport();
+    });
+  }
+  renderTrust();
   $("simUseRecords").addEventListener("click", () => {
     const entries = getLedger();
     const s = summarize(entries);
@@ -124,6 +242,7 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
     $("simOutflow").value = String(Math.round(s.expense * 30 / days));
     setText($("simRecordsNote"), "Copied 30-day averages from {days} calendar days of records, including days without entries. Verify missing records; exclude debt payments already entered before adding them again.",
       { days: number(s.spanDays) });
+    renderTrust();
     if (calculated) calculate();
   });
   function currentPassport() {
@@ -231,6 +350,7 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
   return {
     refresh() {
       renderSliders();
+      renderTrust();
       if (calculated) calculate();
       if (passportVisible) renderPassport();
     },
@@ -250,6 +370,9 @@ export function initDecisionTools({ getLedger, getProfile, getProducts, getAppli
       passportVisible = false;
       clearPassport();
       setText($("passportStatus"), "");
+      renderTrust();
+      const card = $("simTrustCard");
+      if (card) card.hidden = true;
     },
     getSimulation: () => simulation,
   };

@@ -112,6 +112,28 @@ p { margin-bottom: 12px; }
 .scenario-table-wrap tbody tr { background: var(--surface); }
 .scenario-table-wrap tbody tr:nth-child(even) { background: var(--surface-2); }
 .negative-cash { color: var(--expense); font-weight: 700; }
+.trust-card { margin-top: 18px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--gold-line); background: linear-gradient(180deg, var(--gold-soft) 0%, transparent 220%); }
+.trust-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+.trust-card-head .eyebrow { margin: 0; }
+.trust-card-score { margin: 0; font-size: 28px; line-height: 1.1; color: var(--gold); font-weight: 700; }
+.trust-card-suffix { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.trust-card-level { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--text); }
+.trust-card-level.lvl-strong { color: var(--income); }
+.trust-card-level.lvl-fair { color: var(--gold); }
+.trust-card-level.lvl-needs-work { color: var(--expense); }
+.trust-card-level.lvl-locked { color: var(--expense); }
+.trust-card-issues { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.trust-card-issues li { padding: 8px 12px; border-radius: 9px; font-size: 13px; line-height: 1.55; border: 1px solid var(--line); }
+.trust-card-issues .sev-ok { background: rgba(123, 211, 163, 0.1); border-color: rgba(123, 211, 163, 0.4); color: var(--income); }
+.trust-card-issues .sev-info { background: rgba(217, 188, 122, 0.08); border-color: var(--gold-line); color: var(--text); }
+.trust-card-issues .sev-warning { background: rgba(217, 188, 122, 0.16); border-color: var(--gold); color: var(--gold); }
+.trust-card-issues .sev-danger { background: rgba(242, 160, 143, 0.14); border-color: var(--expense); color: var(--expense); }
+.trust-card-ledger { margin-top: 10px; }
+.field-warn { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; padding: 6px 9px; border-radius: 8px; }
+.field-warn.warn-info { color: var(--muted); background: rgba(217, 188, 122, 0.08); }
+.field-warn.warn-warning { color: var(--gold); background: rgba(217, 188, 122, 0.16); }
+.field-warn.warn-danger { color: var(--expense); background: rgba(242, 160, 143, 0.14); }
+button[disabled].primary { opacity: 0.5; cursor: not-allowed; }
 .passport-preview { margin-top: 22px; overflow-wrap: anywhere; }
 .passport-preview:empty { display: none; }
 .passport-preview h3 { margin: 24px 0 12px; font-size: 19px; }
